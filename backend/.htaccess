@@ -1,0 +1,27 @@
+# ==============================================================================
+# Backend Directory Protection & PHP Settings
+# ==============================================================================
+
+# Disable directory browsing
+Options -Indexes
+
+# Protect sensitive files (.env, .sql, .git, etc.)
+<FilesMatch "^\.env|\.sql|\.git">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# PHP Execution Settings (Hostinger Compatible)
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 20M
+    php_value post_max_size 25M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>
+
+<IfModule mod_php.c>
+    php_value upload_max_filesize 20M
+    php_value post_max_size 25M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>

@@ -1,0 +1,118 @@
+<?php
+// backend/api/banners.php
+require_once dirname(__DIR__) . '/config/cors.php';
+require_once dirname(__DIR__) . '/config/db.php';
+require_once dirname(__DIR__) . '/helpers/auth.php';
+
+$method = $_SERVER['REQUEST_METHOD'];
+$db = Database::getConnection();
+
+// GET: All or filtered by banner_type
+if ($method === 'GET') {
+    $type = $_GET['type'] ?? null;
+    $includeInactive = isset($_GET['all']) && $_GET['all'] === 'true';
+
+    $sql = "SELECT * FROM banners WHERE 1=1";
+    $params = [];
+
+    if ($type) {
+        $sql .= " AND banner_type = :type";
+        $params[':type'] = $type;
+    }
+    if (!$includeInactive) {
+        $sql .= " AND is_active = 1";
+    }
+
+    $sql .= " ORDER BY sort_order ASC, id ASC";
+
+    $stmt = $db->prepare($sql);
+    $stmt->execute($params);
+    $banners = $stmt->fetchAll();
+
+    jsonResponse(true, 'Banners fetched successfully', $banners);
+}
+
+// POST: Add new banner (Admin only)
+if ($method === 'POST') {
+    AuthHelper::requireAdmin();
+    $data = getJsonInput();
+
+    $title = trim($data['title'] ?? '');
+    $imageUrl = trim($data['image_url'] ?? '');
+    $linkUrl = trim($data['link_url'] ?? '#');
+    $bannerType = trim($data['banner_type'] ?? 'hero');
+    $sortOrder = (int)($data['sort_order'] ?? 0);
+    $isActive = isset($data['is_active']) ? (int)$data['is_active'] : 1;
+
+    if (empty($title) || empty($imageUrl)) {
+        jsonResponse(false, 'कृपया बैनर का शीर्षक और इमेज यूआरएल दर्ज करें।', null, 400);
+    }
+
+    $stmt = $db->prepare("INSERT INTO banners (title, image_url, link_url, banner_type, sort_order, is_active)
+                          VALUES (:title, :img, :link, :type, :sort, :active)");
+    $stmt->execute([
+        ':title' => $title,
+        ':img' => $imageUrl,
+        ':link' => $linkUrl,
+        ':type' => $bannerType,
+        ':sort' => $sortOrder,
+        ':active' => $isActive
+    ]);
+
+    jsonResponse(true, 'बैनर सफलतापूर्वक जोड़ा गया!', ['id' => $db->lastInsertId()]);
+}
+
+// PUT: Update banner (Admin only)
+if ($method === 'PUT') {
+    AuthHelper::requireAdmin();
+    $data = getJsonInput();
+    $id = (int)($data['id'] ?? 0);
+
+    if ($id <= 0) {
+        jsonResponse(false, 'अमान्य बैनर आईडी।', null, 400);
+    }
+
+    $title = trim($data['title'] ?? '');
+    $imageUrl = trim($data['image_url'] ?? '');
+    $linkUrl = trim($data['link_url'] ?? '#');
+    $bannerType = trim($data['banner_type'] ?? 'hero');
+    $sortOrder = (int)($data['sort_order'] ?? 0);
+    $isActive = isset($data['is_active']) ? (int)$data['is_active'] : 1;
+
+    $stmt = $db->prepare("UPDATE banners SET 
+                          title = :title, 
+                          image_url = :img, 
+                          link_url = :link, 
+                          banner_type = :type, 
+                          sort_order = :sort, 
+                          is_active = :active 
+                          WHERE id = :id");
+    $stmt->execute([
+        ':title' => $title,
+        ':img' => $imageUrl,
+        ':link' => $linkUrl,
+        ':type' => $bannerType,
+        ':sort' => $sortOrder,
+        ':active' => $isActive,
+        ':id' => $id
+    ]);
+
+    jsonResponse(true, 'बैनर सफलतापूर्वक अपडेट किया गया!');
+}
+
+// DELETE: Remove banner (Admin only)
+if ($method === 'DELETE') {
+    AuthHelper::requireAdmin();
+    $id = (int)($_GET['id'] ?? 0);
+
+    if ($id <= 0) {
+        jsonResponse(false, 'अमान्य आईडी।', null, 400);
+    }
+
+    $stmt = $db->prepare("DELETE FROM banners WHERE id = :id");
+    $stmt->execute([':id' => $id]);
+
+    jsonResponse(true, 'बैनर हटा दिया गया!');
+}
+
+jsonResponse(false, 'Method not allowed', null, 405);

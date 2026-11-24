@@ -1,0 +1,6 @@
+# Robots.txt for Martin Masale
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://martinmasale.com/sitemap.xml

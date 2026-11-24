@@ -1,0 +1,13 @@
+# Disable PHP and script execution in the uploads folder
+<FilesMatch "\.(php|phtml|php3|php4|php5|php7|phps|cgi|pl|sh)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Allow public read access to images
+<FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|avif)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+
+Options -Indexes
