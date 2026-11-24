@@ -3,20 +3,29 @@ import type { Product } from '../data/products';
 import { PRODUCTS } from '../data/products';
 import { ProductCard } from './ProductCard';
 import { apiGetProducts } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ProductGridProps {
   onSelectProduct: (productId: string) => void;
   onAddToCart?: (product: Product, weight: string, price: number) => void;
+  products?: Product[];
 }
 
 export const ProductGrid: React.FC<ProductGridProps> = ({
   onSelectProduct,
   onAddToCart,
+  products,
 }) => {
   const [activeFilter, setActiveFilter] = useState<'all' | 'ground' | 'blend'>('all');
-  const [allProducts, setAllProducts] = useState<Product[]>(PRODUCTS);
+  const [allProducts, setAllProducts] = useState<Product[]>(products && products.length > 0 ? products : PRODUCTS);
+  const { t } = useLanguage();
 
   useEffect(() => {
+    if (products && products.length > 0) {
+      setAllProducts(products);
+      return;
+    }
+
     const loadApiProducts = async () => {
       try {
         const res = await apiGetProducts();
@@ -72,8 +81,8 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
           </div>
 
           <div className="showcase-title-box">
-            <span className="showcase-eyebrow">शुद्धता और स्वाद का अटूट विश्वास</span>
-            <h2 className="showcase-main-heading">मार्टिन विशेष मसाले</h2>
+            <span className="showcase-eyebrow">{t('showcaseEyebrow')}</span>
+            <h2 className="showcase-main-heading">{t('showcaseHeading')}</h2>
           </div>
 
           <div className="ornamental-line-box">
@@ -83,7 +92,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
         </div>
 
         <p className="showcase-subheading">
-          भारतीय खेतों से सीधे चुने गए साबुत मसालों को पारंपरिक तकनीक से पीसकर तैयार किया गया।
+          {t('showcaseSubheading')}
         </p>
 
         {/* Filter Tabs */}
@@ -93,21 +102,21 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
             className={`filter-tab-btn ${activeFilter === 'all' ? 'active' : ''}`}
             onClick={() => setActiveFilter('all')}
           >
-            सभी मसाले ({PRODUCTS.length})
+            {t('filterAll')} ({PRODUCTS.length})
           </button>
           <button
             type="button"
             className={`filter-tab-btn ${activeFilter === 'ground' ? 'active' : ''}`}
             onClick={() => setActiveFilter('ground')}
           >
-            पिसे मसाले (Ground Spices)
+            {t('filterGround')}
           </button>
           <button
             type="button"
             className={`filter-tab-btn ${activeFilter === 'blend' ? 'active' : ''}`}
             onClick={() => setActiveFilter('blend')}
           >
-            मिश्रित व शाही मसाले (Blends)
+            {t('filterBlend')}
           </button>
         </div>
 

@@ -1,30 +1,32 @@
 import React, { useRef, useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface StripItem {
   id: number;
-  title: string;
+  titleHi: string;
+  titleEn: string;
 }
 
 const SPICE_ITEMS: StripItem[] = [
-  { id: 1, title: 'कश्मीरी लाल मिर्च पाउडर' },
-  { id: 2, title: 'सुगंधित धनिया पाउडर' },
-  { id: 3, title: 'शाही गरम मसाला' },
-  { id: 4, title: 'शुद्ध सेलम हल्दी पाउडर' },
-  { id: 5, title: 'किचन किंग मसाला' },
-  { id: 6, title: 'स्वादिष्ट सब्जी मसाला' },
-  { id: 7, title: 'स्पेशल मीट मसाला' },
-  { id: 8, title: 'भुना जीरा पाउडर' },
-  { id: 9, title: 'कश्मीरी लाल मिर्च (स्पेशल)' },
-  { id: 10, title: 'सुगंधित धनिया (प्रीमियम)' },
-  { id: 11, title: 'शाही गरम मसाला (शाही दावत)' },
-  { id: 12, title: 'शुद्ध सेलम हल्दी (आरोग्य)' },
-  { id: 13, title: 'किचन किंग (होटल जैसा स्वाद)' },
-  { id: 14, title: 'सब्जी मसाला (जादुई तड़का)' },
-  { id: 15, title: 'मीट मसाला (ढाबा स्टाइल)' },
-  { id: 16, title: 'जीरा पाउडर (रायता व छाछ)' },
+  { id: 1, titleHi: 'कश्मीरी लाल मिर्च पाउडर', titleEn: 'Kashmiri Lal Mirch Powder' },
+  { id: 2, titleHi: 'सुगंधित धनिया पाउडर', titleEn: 'Aromatic Coriander Powder' },
+  { id: 3, titleHi: 'शाही गरम मसाला', titleEn: 'Royal Garam Masala' },
+  { id: 4, titleHi: 'शुद्ध सेलम हल्दी पाउडर', titleEn: 'Pure Salem Turmeric Powder' },
+  { id: 5, titleHi: 'किचन किंग मसाला', titleEn: 'Kitchen King Masala' },
+  { id: 6, titleHi: 'स्वादिष्ट सब्जी मसाला', titleEn: 'Special Sabji Masala' },
+  { id: 7, titleHi: 'स्पेशल मीट मसाला', titleEn: 'Special Meat Masala' },
+  { id: 8, titleHi: 'भुना जीra पाउडर', titleEn: 'Roasted Cumin Powder' },
+  { id: 9, titleHi: 'कश्मीरी लाल मिर्च (स्पेशल)', titleEn: 'Kashmiri Chilli (Special)' },
+  { id: 10, titleHi: 'सुगंधित धनिया (प्रीमियम)', titleEn: 'Premium Coriander' },
+  { id: 11, titleHi: 'शाही गरम मसाला (दावत)', titleEn: 'Royal Garam Masala (Feast)' },
+  { id: 12, titleHi: 'शुद्ध सेलम हल्दी (आरोग्य)', titleEn: 'Pure Salem Turmeric (Wellness)' },
+  { id: 13, titleHi: 'किचन किंग (होटल स्वाद)', titleEn: 'Kitchen King (Chefs Choice)' },
+  { id: 14, titleHi: 'सब्जी मसाला (जादुई तड़का)', titleEn: 'Sabji Masala (Magic Tadka)' },
+  { id: 15, titleHi: 'मीट मसाला (ढाबा स्टाइल)', titleEn: 'Meat Masala (Dhaba Style)' },
+  { id: 16, titleHi: 'जीरा पाउडर (रायता व छाछ)', titleEn: 'Jeera Powder (Raita & Buttermilk)' },
 ];
 
-const StripCard: React.FC<{ item: StripItem }> = ({ item }) => {
+const StripCard: React.FC<{ item: StripItem; language: string }> = ({ item, language }) => {
   const [imgError, setImgError] = useState(false);
   const [extIndex, setExtIndex] = useState(0);
 
@@ -39,13 +41,14 @@ const StripCard: React.FC<{ item: StripItem }> = ({ item }) => {
   };
 
   const imageSrc = `/studentScreens/${item.id}.${candidateExtensions[extIndex]}`;
+  const title = language === 'en' ? item.titleEn : item.titleHi;
 
   return (
-    <div className="spice-strip-item" title={item.title}>
+    <div className="spice-strip-item" title={title}>
       {!imgError ? (
         <img
           src={imageSrc}
-          alt={item.title}
+          alt={title}
           className="spice-strip-img"
           loading={item.id <= 6 ? 'eager' : 'lazy'}
           onError={handleImgError}
@@ -53,7 +56,7 @@ const StripCard: React.FC<{ item: StripItem }> = ({ item }) => {
       ) : (
         <div className="spice-strip-fallback">
           <i className="fa-solid fa-pepper-hot"></i>
-          <h4>{item.title}</h4>
+          <h4>{title}</h4>
           <span>studentScreens/{item.id}.jpeg</span>
         </div>
       )}
@@ -62,6 +65,7 @@ const StripCard: React.FC<{ item: StripItem }> = ({ item }) => {
 };
 
 export const PhoneShowcase: React.FC = () => {
+  const { language, t } = useLanguage();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const scrollLeft = () => {
@@ -87,8 +91,8 @@ export const PhoneShowcase: React.FC = () => {
           </div>
 
           <div className="showcase-title-box">
-            <span className="showcase-eyebrow">मार्टिन मसाले विशेष संग्रह</span>
-            <h2 className="showcase-main-heading">100% शुद्ध मसाले गैलरी</h2>
+            <span className="showcase-eyebrow">{t('galleryEyebrow')}</span>
+            <h2 className="showcase-main-heading">{t('galleryHeading')}</h2>
           </div>
 
           <div className="ornamental-line-box">
@@ -98,7 +102,7 @@ export const PhoneShowcase: React.FC = () => {
         </div>
 
         <p className="showcase-subheading">
-          सभी पैकेट्स एक साथ — जिस मसाले पर कर्सर ले जाएंगे वह ऊपर उठेगा (बाएँ-दाएँ स्क्रॉल करें ↔)
+          {t('gallerySubheading')}
         </p>
 
         {/* Scroll Control Arrows */}
@@ -108,28 +112,28 @@ export const PhoneShowcase: React.FC = () => {
             onClick={scrollLeft}
             className="btn-phone-arrow"
             aria-label="Scroll left"
-            title="बाएँ स्क्रॉल करें"
+            title="Scroll left"
           >
             <i className="fa-solid fa-chevron-left"></i>
           </button>
-          <span className="scroll-hint-label">हॉरिजॉन्टल स्क्रॉल करें ↔</span>
+          <span className="scroll-hint-label">{t('scrollHint')}</span>
           <button
             type="button"
             onClick={scrollRight}
             className="btn-phone-arrow"
             aria-label="Scroll right"
-            title="दाएँ स्क्रॉल करें"
+            title="Scroll right"
           >
             <i className="fa-solid fa-chevron-right"></i>
           </button>
         </div>
       </div>
 
-      {/* Seamless Edge-to-Edge Horizontal Strip (No gaps, no phone frames) */}
-      <div ref={scrollContainerRef} className="spice-strip-viewport">
+      {/* Horizontal Strip Track */}
+      <div className="spice-strip-viewport" ref={scrollContainerRef}>
         <div className="spice-strip-track">
           {SPICE_ITEMS.map((item) => (
-            <StripCard key={item.id} item={item} />
+            <StripCard key={item.id} item={item} language={language} />
           ))}
         </div>
       </div>

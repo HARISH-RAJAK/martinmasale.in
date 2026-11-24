@@ -113,6 +113,7 @@ CREATE TABLE IF NOT EXISTS `banners` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `title` VARCHAR(150) NOT NULL,
   `image_url` VARCHAR(255) NOT NULL,
+  `mobile_image_url` VARCHAR(255) DEFAULT NULL,
   `link_url` VARCHAR(255) DEFAULT '#',
   `banner_type` VARCHAR(50) DEFAULT 'hero',
   `sort_order` INT DEFAULT 0,
@@ -234,7 +235,8 @@ INSERT INTO `product_images` (`product_id`, `image_url`, `is_primary`, `sort_ord
 (6, '/categories/meat.png', 1, 1);
 
 -- Seed Banners
-INSERT INTO `banners` (`title`, `image_url`, `link_url`, `banner_type`, `sort_order`, `is_active`) VALUES
-('Martin Masale Heritage Banner 1', '/1.png', '#banner-1', 'hero', 1, 1),
-('Martin Masale Heritage Banner 2', '/2.png', '#banner-2', 'hero', 2, 1),
-('About & Recipes Special Banner', '/about-recipes-banner.jpg', '#recipes', 'promo', 3, 1);
+INSERT INTO `banners` (`title`, `image_url`, `mobile_image_url`, `link_url`, `banner_type`, `sort_order`, `is_active`) VALUES
+('Martin Masale Heritage Banner 1', '/1.png', '/mobile-1.png', '#banner-1', 'hero', 1, 1),
+('Martin Masale Heritage Banner 2', '/2.png', '/mobile-2.png', '#banner-2', 'hero', 2, 1),
+('Martin Masale Signature Spices', '/1.png', '/mobile-3.png', '#banner-3', 'hero', 3, 1),
+('About & Recipes Special Banner', '/about-recipes-banner.jpg', NULL, '#recipes', 'promo', 4, 1);

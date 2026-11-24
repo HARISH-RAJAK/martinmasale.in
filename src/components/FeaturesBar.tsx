@@ -1,47 +1,62 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface TrustBadge {
   id: number;
-  line1: string;
-  line2: string;
+  line1Hi: string;
+  line2Hi: string;
+  line1En: string;
+  line2En: string;
   iconType: 'leaf-single' | 'mortar' | 'sprout' | 'flask' | 'truck' | 'farm-leaf';
 }
 
 const BADGES: TrustBadge[] = [
   {
     id: 1,
-    line1: '100%',
-    line2: 'शुद्ध मसाले',
+    line1Hi: '100%',
+    line2Hi: 'शुद्ध मसाले',
+    line1En: '100%',
+    line2En: 'Pure Spices',
     iconType: 'leaf-single',
   },
   {
     id: 2,
-    line1: 'पारंपरिक तरीके',
-    line2: 'से तैयार',
+    line1Hi: 'पारंपरिक तरीके',
+    line2Hi: 'से तैयार',
+    line1En: 'Traditional',
+    line2En: 'Slow Ground',
     iconType: 'mortar',
   },
   {
     id: 3,
-    line1: 'बिना मिलावट के',
-    line2: '100% भरोसा',
+    line1Hi: 'बिना मिलावट के',
+    line2Hi: '100% भरोसा',
+    line1En: 'Zero Fillers',
+    line2En: '100% Natural',
     iconType: 'sprout',
   },
   {
     id: 4,
-    line1: 'लैब टेस्टेड',
-    line2: 'फॉर प्यूरिटी',
+    line1Hi: 'लैब टेस्टेड',
+    line2Hi: 'फॉर प्यूरिटी',
+    line1En: 'Lab Tested',
+    line2En: 'For Purity',
     iconType: 'flask',
   },
   {
     id: 5,
-    line1: '₹499 से ऊपर की',
-    line2: 'खरीद पर फ्री डिलीवरी',
+    line1Hi: '₹499 से ऊपर की',
+    line2Hi: 'खरीद पर फ्री डिलीवरी',
+    line1En: 'Orders > ₹499',
+    line2En: 'Free Delivery',
     iconType: 'truck',
   },
   {
     id: 6,
-    line1: 'सीधे भारतीय',
-    line2: 'खेतों से',
+    line1Hi: 'सीधे भारतीय',
+    line2Hi: 'खेतों से',
+    line1En: 'Direct From',
+    line2En: 'Indian Farms',
     iconType: 'farm-leaf',
   },
 ];
@@ -107,6 +122,8 @@ const renderIcon = (type: TrustBadge['iconType']) => {
 };
 
 export const FeaturesBar: React.FC = () => {
+  const { language } = useLanguage();
+
   return (
     <section className="trust-badges-ribbon" aria-label="Trust and Heritage Highlights">
       <div className="trust-badges-container">
@@ -117,8 +134,8 @@ export const FeaturesBar: React.FC = () => {
                 {renderIcon(badge.iconType)}
               </div>
               <div className="trust-badge-text">
-                <span className="badge-text-line1">{badge.line1}</span>
-                <span className="badge-text-line2">{badge.line2}</span>
+                <span className="badge-text-line1">{language === 'en' ? badge.line1En : badge.line1Hi}</span>
+                <span className="badge-text-line2">{language === 'en' ? badge.line2En : badge.line2Hi}</span>
               </div>
             </div>
 

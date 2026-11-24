@@ -39,6 +39,7 @@ if ($method === 'POST') {
 
     $title = trim($data['title'] ?? '');
     $imageUrl = trim($data['image_url'] ?? '');
+    $mobileImageUrl = trim($data['mobile_image_url'] ?? '');
     $linkUrl = trim($data['link_url'] ?? '#');
     $bannerType = trim($data['banner_type'] ?? 'hero');
     $sortOrder = (int)($data['sort_order'] ?? 0);
@@ -48,11 +49,12 @@ if ($method === 'POST') {
         jsonResponse(false, 'कृपया बैनर का शीर्षक और इमेज यूआरएल दर्ज करें।', null, 400);
     }
 
-    $stmt = $db->prepare("INSERT INTO banners (title, image_url, link_url, banner_type, sort_order, is_active)
-                          VALUES (:title, :img, :link, :type, :sort, :active)");
+    $stmt = $db->prepare("INSERT INTO banners (title, image_url, mobile_image_url, link_url, banner_type, sort_order, is_active)
+                          VALUES (:title, :img, :mobile_img, :link, :type, :sort, :active)");
     $stmt->execute([
         ':title' => $title,
         ':img' => $imageUrl,
+        ':mobile_img' => $mobileImageUrl ?: null,
         ':link' => $linkUrl,
         ':type' => $bannerType,
         ':sort' => $sortOrder,
@@ -74,6 +76,7 @@ if ($method === 'PUT') {
 
     $title = trim($data['title'] ?? '');
     $imageUrl = trim($data['image_url'] ?? '');
+    $mobileImageUrl = trim($data['mobile_image_url'] ?? '');
     $linkUrl = trim($data['link_url'] ?? '#');
     $bannerType = trim($data['banner_type'] ?? 'hero');
     $sortOrder = (int)($data['sort_order'] ?? 0);
@@ -82,6 +85,7 @@ if ($method === 'PUT') {
     $stmt = $db->prepare("UPDATE banners SET 
                           title = :title, 
                           image_url = :img, 
+                          mobile_image_url = :mobile_img,
                           link_url = :link, 
                           banner_type = :type, 
                           sort_order = :sort, 
@@ -90,6 +94,7 @@ if ($method === 'PUT') {
     $stmt->execute([
         ':title' => $title,
         ':img' => $imageUrl,
+        ':mobile_img' => $mobileImageUrl ?: null,
         ':link' => $linkUrl,
         ':type' => $bannerType,
         ':sort' => $sortOrder,

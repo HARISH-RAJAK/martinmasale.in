@@ -16,11 +16,13 @@ export const AdminBanners: React.FC = () => {
   // Form
   const [title, setTitle] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [mobileImageUrl, setMobileImageUrl] = useState('');
   const [linkUrl, setLinkUrl] = useState('#');
   const [bannerType, setBannerType] = useState('hero');
   const [sortOrder, setSortOrder] = useState(1);
   const [isActive, setIsActive] = useState(1);
   const [uploading, setUploading] = useState(false);
+  const [uploadingMobile, setUploadingMobile] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const fetchBanners = async () => {
@@ -30,9 +32,10 @@ export const AdminBanners: React.FC = () => {
       setBanners(res.data);
     } else {
       setBanners([
-        { id: 1, title: 'Martin Masale Banner 1', image_url: '/1.png', link_url: '#banner-1', banner_type: 'hero', sort_order: 1, is_active: 1 },
-        { id: 2, title: 'Martin Masale Banner 2', image_url: '/2.png', link_url: '#banner-2', banner_type: 'hero', sort_order: 2, is_active: 1 },
-        { id: 3, title: 'About & Recipes Banner', image_url: '/about-recipes-banner.jpg', link_url: '#recipes', banner_type: 'promo', sort_order: 3, is_active: 1 },
+        { id: 1, title: 'Martin Masale Banner 1', image_url: '/1.png', mobile_image_url: '/mobile-1.png', link_url: '#banner-1', banner_type: 'hero', sort_order: 1, is_active: 1 },
+        { id: 2, title: 'Martin Masale Banner 2', image_url: '/2.png', mobile_image_url: '/mobile-2.png', link_url: '#banner-2', banner_type: 'hero', sort_order: 2, is_active: 1 },
+        { id: 3, title: 'Martin Masale Signature Spices', image_url: '/1.png', mobile_image_url: '/mobile-3.png', link_url: '#banner-3', banner_type: 'hero', sort_order: 3, is_active: 1 },
+        { id: 4, title: 'About & Recipes Banner', image_url: '/about-recipes-banner.jpg', mobile_image_url: '', link_url: '#recipes', banner_type: 'promo', sort_order: 4, is_active: 1 },
       ]);
     }
     setLoading(false);
@@ -46,6 +49,7 @@ export const AdminBanners: React.FC = () => {
     setEditingBanner(null);
     setTitle('');
     setImageUrl('/1.png');
+    setMobileImageUrl('/mobile-1.png');
     setLinkUrl('#');
     setBannerType('hero');
     setSortOrder(banners.length + 1);
@@ -58,6 +62,7 @@ export const AdminBanners: React.FC = () => {
     setEditingBanner(b);
     setTitle(b.title);
     setImageUrl(b.image_url);
+    setMobileImageUrl(b.mobile_image_url || '');
     setLinkUrl(b.link_url || '#');
     setBannerType(b.banner_type || 'hero');
     setSortOrder(b.sort_order || 0);
@@ -79,6 +84,19 @@ export const AdminBanners: React.FC = () => {
     setUploading(false);
   };
 
+  const handleMobileFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingMobile(true);
+    const res = await apiUploadImage(file);
+    if (res.success && res.data?.url) {
+      setMobileImageUrl(res.data.url);
+    } else {
+      alert(res.message || 'मोबाइल इमेज अपलोड विफल रहा।');
+    }
+    setUploadingMobile(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
@@ -86,6 +104,7 @@ export const AdminBanners: React.FC = () => {
     const payload = {
       title,
       image_url: imageUrl,
+      mobile_image_url: mobileImageUrl || null,
       link_url: linkUrl,
       banner_type: bannerType,
       sort_order: sortOrder,
@@ -168,11 +187,22 @@ export const AdminBanners: React.FC = () => {
               banners.map((b) => (
                 <tr key={b.id}>
                   <td>
-                    <img
-                      src={b.image_url}
-                      alt={b.title}
-                      style={{ width: '100px', height: '48px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #CBD5E1' }}
-                    />
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                      <img
+                        src={b.image_url}
+                        alt={b.title}
+                        title="Desktop Banner"
+                        style={{ width: '85px', height: '42px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #CBD5E1' }}
+                      />
+                      {b.mobile_image_url && (
+                        <img
+                          src={b.mobile_image_url}
+                          alt="Mobile Banner"
+                          title="Mobile Banner (3:4)"
+                          style={{ width: '32px', height: '42px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #CBD5E1' }}
+                        />
+                      )}
+                    </div>
                   </td>
                   <td>
                     <strong>{b.title}</strong>
@@ -276,7 +306,7 @@ export const AdminBanners: React.FC = () => {
                   </div>
 
                   <div className="form-group full">
-                    <label className="form-label">बैनर इमेज (Image URL / Computer Upload): *</label>
+                    <label className="form-label">लैपटॉप / डेस्कटॉप बैनर इमेज (Desktop Banner - 3:1 या 1792x592): *</label>
                     <div style={{ display: 'flex', gap: '10px' }}>
                       <input
                         type="text"
@@ -291,7 +321,7 @@ export const AdminBanners: React.FC = () => {
                         className="btn-secondary"
                         style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
                       >
-                        {uploading ? 'अपलोड...' : '📁 फोटो अपलोड'}
+                        {uploading ? 'अपलोड...' : '📁 डेस्कटॉप फोटो'}
                         <input
                           type="file"
                           accept="image/*"
@@ -307,7 +337,44 @@ export const AdminBanners: React.FC = () => {
                         <img
                           src={imageUrl}
                           alt="Banner Preview"
-                          style={{ maxWidth: '100%', maxHeight: '140px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #CBD5E1' }}
+                          style={{ maxWidth: '100%', maxHeight: '120px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #CBD5E1' }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="form-group full">
+                    <label className="form-label">मोबाइल बैनर इमेज (Mobile Banner - 3:4 या 720x960):</label>
+                    <div style={{ display: 'flex', gap: '10px' }}>
+                      <input
+                        type="text"
+                        className="form-input"
+                        value={mobileImageUrl}
+                        onChange={(e) => setMobileImageUrl(e.target.value)}
+                        placeholder="उदा. /mobile-1.png या https://..."
+                        style={{ flex: 1 }}
+                      />
+                      <label
+                        className="btn-secondary"
+                        style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
+                      >
+                        {uploadingMobile ? 'अपलोड...' : '📱 मोबाइल फोटो'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          style={{ display: 'none' }}
+                          onChange={handleMobileFileUpload}
+                          disabled={uploadingMobile}
+                        />
+                      </label>
+                    </div>
+
+                    {mobileImageUrl && (
+                      <div style={{ marginTop: '10px' }}>
+                        <img
+                          src={mobileImageUrl}
+                          alt="Mobile Banner Preview"
+                          style={{ width: '90px', height: '120px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #CBD5E1' }}
                         />
                       </div>
                     )}

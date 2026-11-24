@@ -149,6 +149,7 @@ function App() {
              ======================================================== */
           <ProductDetailPage
             product={activeProduct}
+            allProducts={allProducts}
             onBack={handleBackToCatalog}
             onSelectProduct={handleSelectProduct}
           />
@@ -165,7 +166,8 @@ function App() {
 
             {/* 5. Shop By Category Section */}
             <ShopByCategory onSelectCategory={(catId) => {
-              const matched = PRODUCTS.find((p) => p.id === catId || p.id.startsWith(catId.replace('-powder', '')));
+              const pool = allProducts && allProducts.length > 0 ? allProducts : PRODUCTS;
+              const matched = pool.find((p) => p.id === catId || p.id.startsWith(catId.replace('-powder', '')));
               if (matched) handleSelectProduct(matched.id);
             }} />
 
@@ -175,6 +177,7 @@ function App() {
             {/* 7. Product Showcase Grid (कीमत, ग्राम, विवरण, कार्ट) */}
             <ProductGrid
               onSelectProduct={handleSelectProduct}
+              products={allProducts}
             />
 
             {/* 8. Mobile Screen Gallery (16 Phones Wave Mockup Showcase) */}
@@ -199,7 +202,6 @@ function App() {
       <MobileBottomBar
         onOpenDrawer={() => setIsDrawerOpen(true)}
         onGoHome={handleBackToCatalog}
-        cartCount={2}
       />
     </div>
   );

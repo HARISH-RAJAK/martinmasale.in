@@ -1,6 +1,10 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 export const Footer: React.FC = () => {
+  const { language, t } = useLanguage();
+  const isEn = language === 'en';
+
   return (
     <footer className="site-footer" aria-label="Site Footer">
       {/* Top Heritage Ribbon */}
@@ -8,22 +12,22 @@ export const Footer: React.FC = () => {
         <div className="footer-container footer-strip-content">
           <div className="strip-item">
             <i className="fa-solid fa-leaf"></i>
-            <span>100% प्राकृतिक व शुद्ध</span>
+            <span>{t('footerStrip1')}</span>
           </div>
           <span className="strip-divider">❖</span>
           <div className="strip-item">
             <i className="fa-solid fa-shield-halved"></i>
-            <span>FSSAI लाइसेंस प्रमाणित</span>
+            <span>{t('footerStrip2')}</span>
           </div>
           <span className="strip-divider">❖</span>
           <div className="strip-item">
             <i className="fa-solid fa-truck-fast"></i>
-            <span>अखिल भारतीय सुरक्षित डिलीवरी</span>
+            <span>{t('footerStrip3')}</span>
           </div>
           <span className="strip-divider">❖</span>
           <div className="strip-item">
             <i className="fa-solid fa-award"></i>
-            <span>विश्वसनीयता 1990 से</span>
+            <span>{t('footerStrip4')}</span>
           </div>
         </div>
       </div>
@@ -31,33 +35,32 @@ export const Footer: React.FC = () => {
       {/* Main Footer Columns */}
       <div className="footer-main-section">
         <div className="footer-container footer-grid">
-          {/* Column 1: Brand & Logo Placeholder */}
+          {/* Column 1: Brand & Logo */}
           <div className="footer-col footer-col-brand">
-            {/* Brand Logo with official logo.png */}
-            <div className="footer-logo-wrap" title="मार्टिन मसाले - Martin Masale">
+            <div className="footer-logo-wrap" title="Martin Masale">
               <a href="#" className="footer-brand-logo-link">
                 <img src="/logo.png" alt="Martin Masale Logo" className="footer-logo-img" />
                 <div className="footer-brand-text">
-                  <span className="footer-brand-title">Martin Masale</span>
-                  <span className="footer-brand-subtitle">शुद्धता व स्वाद की विरासत</span>
+                  <span className="footer-brand-title">{t('brandTitle')}</span>
+                  <span className="footer-brand-subtitle">{t('brandSubtitle')}</span>
                 </div>
               </a>
             </div>
 
             <p className="footer-brand-desc">
-              1990 से हम एक ही वादा निभा रहे हैं — चुनिंदा खेतों से लाए गए असली मसाले, पारंपरिक पिसाई और आपके परिवार की सेहत का भरोसा।
+              {t('footerBrandDesc')}
             </p>
 
             {/* Social Media Links */}
             <div className="footer-social-wrap">
-              <span className="social-label">हमसे जुड़ें:</span>
+              <span className="social-label">{t('footerSocialLabel')}</span>
               <div className="social-icons-row">
                 <a
                   href="https://wa.me/919876543210"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="social-btn whatsapp"
-                  title="WhatsApp पर चैट करें"
+                  title="WhatsApp"
                   aria-label="WhatsApp"
                 >
                   <i className="fa-brands fa-whatsapp"></i>
@@ -67,7 +70,7 @@ export const Footer: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="social-btn instagram"
-                  title="Instagram पर फॉलो करें"
+                  title="Instagram"
                   aria-label="Instagram"
                 >
                   <i className="fa-brands fa-instagram"></i>
@@ -77,7 +80,7 @@ export const Footer: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="social-btn facebook"
-                  title="Facebook पर जुड़ें"
+                  title="Facebook"
                   aria-label="Facebook"
                 >
                   <i className="fa-brands fa-facebook-f"></i>
@@ -87,7 +90,7 @@ export const Footer: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="social-btn youtube"
-                  title="YouTube पर रेसिपी देखें"
+                  title="YouTube"
                   aria-label="YouTube"
                 >
                   <i className="fa-brands fa-youtube"></i>
@@ -99,101 +102,101 @@ export const Footer: React.FC = () => {
           {/* Column 2: Quick Links / Categories */}
           <div className="footer-col">
             <h4 className="footer-col-title">
-              <span>हमारे मसाले</span>
+              <span>{t('footerColSpices')}</span>
               <span className="title-underline"></span>
             </h4>
             <ul className="footer-links-list">
-              <li><a href="#product/lal-mirch-powder">कश्मीरी लाल मिर्च पाउडर</a></li>
-              <li><a href="#product/dhaniya-powder">सुगंधित धनिया पाउडर</a></li>
-              <li><a href="#product/haldi-powder">शुद्ध सेलम हल्दी पाउडर</a></li>
-              <li><a href="#product/garam-masala">शाही गरम मसाला</a></li>
-              <li><a href="#product/kitchen-king-masala">किचन किंग मसाला</a></li>
-              <li><a href="#product/meat-masala">स्पेशल मीट मसाला</a></li>
+              <li><a href="#product/lal-mirch-powder">{isEn ? 'Kashmiri Lal Mirch Powder' : 'कश्मीरी लाल मिर्च पाउडर'}</a></li>
+              <li><a href="#product/dhaniya-powder">{isEn ? 'Aromatic Coriander Powder' : 'सुगंधित धनिया पाउडर'}</a></li>
+              <li><a href="#product/haldi-powder">{isEn ? 'Pure Salem Turmeric Powder' : 'शुद्ध सेलम हल्दी पाउडर'}</a></li>
+              <li><a href="#product/garam-masala">{isEn ? 'Royal Garam Masala' : 'शाही गरम मसाला'}</a></li>
+              <li><a href="#product/kitchen-king-masala">{isEn ? 'Kitchen King Masala' : 'किचन किंग मसाला'}</a></li>
+              <li><a href="#product/meat-masala">{isEn ? 'Special Meat Masala' : 'स्पेशल मीट मसाला'}</a></li>
             </ul>
           </div>
 
           {/* Column 3: Customer Care & Policies */}
           <div className="footer-col">
             <h4 className="footer-col-title">
-              <span>सहायता एवं नीतियां</span>
+              <span>{t('footerColPolicies')}</span>
               <span className="title-underline"></span>
             </h4>
             <ul className="footer-links-list">
-              <li><a href="#about">हमारी विरासत (About Us)</a></li>
-              <li><a href="#recipes">स्वादिष्ट रेसिपी (Recipes)</a></li>
-              <li><a href="#bulk">थोक व्यापार (B2B Orders)</a></li>
-              <li><a href="#shipping">शिपिंग व डिलीवरी नीति</a></li>
-              <li><a href="#returns">रिटर्न एवं रिफंड</a></li>
-              <li><a href="#privacy">गोपनीयता नीति (Privacy Policy)</a></li>
+              <li><a href="#about">{isEn ? 'Our Heritage (About Us)' : 'हमारी विरासत (About Us)'}</a></li>
+              <li><a href="#recipes">{isEn ? 'Delicious Recipes' : 'स्वादिष्ट रेसिपी (Recipes)'}</a></li>
+              <li><a href="#bulk">{isEn ? 'B2B & Wholesale Orders' : 'थोक व्यापार (B2B Orders)'}</a></li>
+              <li><a href="#shipping">{isEn ? 'Shipping & Delivery Policy' : 'शिपिंग व डिलीवरी नीति'}</a></li>
+              <li><a href="#returns">{isEn ? 'Returns & Refunds' : 'रिटर्न एवं रिफंड'}</a></li>
+              <li><a href="#privacy">{isEn ? 'Privacy Policy' : 'गोपनीयता नीति (Privacy Policy)'}</a></li>
             </ul>
           </div>
 
           {/* Column 4: Contact Information */}
           <div className="footer-col footer-col-contact">
             <h4 className="footer-col-title">
-              <span>संपर्क सूत्र</span>
+              <span>{t('footerColContact')}</span>
               <span className="title-underline"></span>
             </h4>
 
             <div className="footer-contact-items">
               {/* Phone */}
-              <a href="tel:+919876543210" className="contact-item-link" title="कॉल करें">
+              <a href="tel:+919876543210" className="contact-item-link" title="Call Us">
                 <div className="contact-icon-box">
                   <i className="fa-solid fa-phone"></i>
                 </div>
                 <div className="contact-item-text">
-                  <span className="contact-sub-label">ग्राहक सेवा:</span>
+                  <span className="contact-sub-label">{t('footerCustomerCare')}</span>
                   <span className="contact-value">+91 98765 43210</span>
                 </div>
               </a>
 
               {/* WhatsApp */}
-              <a href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" className="contact-item-link" title="WhatsApp करें">
-                <div className="contact-icon-box whatsapp">
-                  <i className="fa-brands fa-whatsapp"></i>
+              <a
+                href="https://wa.me/919876543210"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-item-link"
+                title="WhatsApp Us"
+              >
+                <div className="contact-icon-box" style={{ background: 'rgba(37, 211, 102, 0.15)', borderColor: '#25D366' }}>
+                  <i className="fa-brands fa-whatsapp" style={{ color: '#25D366' }}></i>
                 </div>
                 <div className="contact-item-text">
-                  <span className="contact-sub-label">व्हाट्सएप ऑर्डर:</span>
-                  <span className="contact-value">+91 91234 56789</span>
+                  <span className="contact-sub-label">{t('footerWhatsAppUs')}</span>
+                  <span className="contact-value">+91 98765 43210</span>
                 </div>
               </a>
 
               {/* Email */}
-              <a href="mailto:contact@martinmasale.com" className="contact-item-link" title="ईमेल भेजें">
+              <a href="mailto:care@martinmasale.com" className="contact-item-link" title="Email Us">
                 <div className="contact-icon-box">
-                  <i className="fa-solid fa-envelope"></i>
+                  <i className="fa-regular fa-envelope"></i>
                 </div>
                 <div className="contact-item-text">
-                  <span className="contact-sub-label">ईमेल:</span>
-                  <span className="contact-value">contact@martinmasale.com</span>
+                  <span className="contact-sub-label">{t('footerEmailUs')}</span>
+                  <span className="contact-value">care@martinmasale.com</span>
                 </div>
               </a>
-
-              {/* Address */}
-              <div className="contact-address-box">
-                <i className="fa-solid fa-location-dot"></i>
-                <span>मार्टिन मसाले प्राइवेट लिमिटेड, पुरानी दिल्ली - 110006, भारत</span>
-              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Bar: Copyright & Made By clickncult */}
+      {/* Bottom Legal & Credit Strip */}
       <div className="footer-bottom-bar">
         <div className="footer-container footer-bottom-content">
-          <p className="copyright-text">
-            © {new Date().getFullYear()} मार्टिन मसाले (Martin Masale). सर्वाधिकार सुरक्षित।
+          <p className="footer-copyright">
+            © {new Date().getFullYear()} Martin Masale. {isEn ? 'All Rights Reserved.' : 'सर्वाधिकार सुरक्षित।'}
           </p>
 
           <div className="made-by-box">
-            <span>Made by </span>
+            <span>{t('footerMadeBy')}</span>
             <a
               href="https://clickncult.com"
               target="_blank"
               rel="noopener noreferrer"
               className="clickncult-link"
-              title="ClicknCult - Website & Digital Solutions"
+              title="ClicknCult"
             >
               clickncult.com
             </a>

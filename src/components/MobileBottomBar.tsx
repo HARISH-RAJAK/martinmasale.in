@@ -1,16 +1,17 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface MobileBottomBarProps {
   onOpenDrawer: () => void;
   onGoHome: () => void;
-  cartCount?: number;
 }
 
 export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
   onOpenDrawer,
   onGoHome,
-  cartCount = 2,
 }) => {
+  const { t } = useLanguage();
+
   return (
     <nav className="mobile-bottom-bar" aria-label="Mobile Quick Navigation">
       {/* 1. Home Button */}
@@ -21,7 +22,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
         aria-label="Home"
       >
         <i className="fa-solid fa-house"></i>
-        <span>होम</span>
+        <span>{t('bottomHome')}</span>
       </button>
 
       {/* 2. All Spices / Shop */}
@@ -31,12 +32,12 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
         aria-label="Spices Catalog"
       >
         <i className="fa-solid fa-mortar-pestle"></i>
-        <span>मसाले</span>
+        <span>{t('bottomSpices')}</span>
       </a>
 
       {/* 3. WhatsApp Direct Order */}
       <a
-        href="https://wa.me/919876543210?text=नमस्ते%20Martin%20Masale!%20मुझे%20मसाले%20ऑर्डर%20करने%20हैं।"
+        href="https://wa.me/919876543210?text=नमस्ते%20Martin%20Masale!%20I%20want%20to%20order%20spices."
         target="_blank"
         rel="noopener noreferrer"
         className="mobile-bar-btn mobile-bar-whatsapp"
@@ -45,23 +46,10 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
         <div className="mobile-bar-whatsapp-circle">
           <i className="fa-brands fa-whatsapp"></i>
         </div>
-        <span>ऑर्डर</span>
+        <span>{t('bottomOrder')}</span>
       </a>
 
-      {/* 4. Cart Button */}
-      <a
-        href="#cart"
-        className="mobile-bar-btn mobile-bar-cart"
-        aria-label="Shopping Cart"
-      >
-        <div className="mobile-cart-icon-wrap">
-          <i className="fa-solid fa-bag-shopping"></i>
-          {cartCount > 0 && <span className="mobile-cart-badge">{cartCount}</span>}
-        </div>
-        <span>कार्ट</span>
-      </a>
-
-      {/* 5. Menu Drawer Button */}
+      {/* 4. Menu Drawer Button */}
       <button
         type="button"
         className="mobile-bar-btn"
@@ -69,7 +57,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
         aria-label="Open Navigation Menu"
       >
         <i className="fa-solid fa-bars-staggered"></i>
-        <span>मेनू</span>
+        <span>{t('bottomMenu')}</span>
       </button>
     </nav>
   );

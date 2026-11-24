@@ -4,6 +4,7 @@ import { apiGetBanners } from '../services/api';
 interface SlideData {
   id: number;
   image: string;
+  mobileImage?: string;
   title: string;
   link: string;
 }
@@ -12,14 +13,23 @@ const BASE_SLIDES: SlideData[] = [
   {
     id: 1,
     image: '/1.png',
+    mobileImage: '/mobile-1.png',
     title: 'Martin Masale Banner 1',
     link: '#banner-1',
   },
   {
     id: 2,
     image: '/2.png',
+    mobileImage: '/mobile-2.png',
     title: 'Martin Masale Banner 2',
     link: '#banner-2',
+  },
+  {
+    id: 3,
+    image: '/1.png',
+    mobileImage: '/mobile-3.png',
+    title: 'Martin Masale Banner 3',
+    link: '#banner-3',
   },
 ];
 
@@ -39,9 +49,10 @@ export const HeroSlider: React.FC = () => {
       try {
         const res = await apiGetBanners('hero');
         if (res.success && res.data && res.data.length > 0) {
-          const mapped = res.data.map((b: any) => ({
+          const mapped = res.data.map((b: any, idx: number) => ({
             id: b.id,
             image: b.image_url,
+            mobileImage: b.mobile_image_url || `/mobile-${(idx % 3) + 1}.png`,
             title: b.title,
             link: b.link_url || '#',
           }));
@@ -52,19 +63,7 @@ export const HeroSlider: React.FC = () => {
         // Fallback
       }
 
-      // Check if /3.png exists locally as fallback
-      const testImg3 = new Image();
-      testImg3.src = '/3.png';
-      testImg3.onload = () => {
-        setSlides([
-          { id: 1, image: '/1.png', title: 'Martin Masale Banner 1', link: '#banner-1' },
-          { id: 2, image: '/2.png', title: 'Martin Masale Banner 2', link: '#banner-2' },
-          { id: 3, image: '/3.png', title: 'Martin Masale Banner 3', link: '#banner-3' },
-        ]);
-      };
-      testImg3.onerror = () => {
-        setSlides(BASE_SLIDES);
-      };
+      setSlides(BASE_SLIDES);
     };
 
     fetchBanners();
@@ -162,11 +161,17 @@ export const HeroSlider: React.FC = () => {
               }}
             >
               <a href={slide.link} className="slide-link">
-                <img
-                  src={slide.image}
-                  alt={slide.title}
-                  className="slide-image"
-                />
+                <picture className="slide-picture">
+                  {slide.mobileImage && (
+                    <source media="(max-width: 768px)" srcSet={slide.mobileImage} />
+                  )}
+                  <img
+                    src={slide.image}
+                    alt={slide.title}
+                    className="slide-image"
+                    loading={currentIndex === 0 ? 'eager' : 'lazy'}
+                  />
+                </picture>
               </a>
             </div>
           ))}

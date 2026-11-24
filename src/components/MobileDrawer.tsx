@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface MobileDrawerProps {
   isOpen: boolean;
@@ -6,7 +7,7 @@ interface MobileDrawerProps {
 }
 
 export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) => {
-  const [language, setLanguage] = useState<'hi' | 'en'>('hi');
+  const { language, setLanguage, t } = useLanguage();
 
   return (
     <>
@@ -22,10 +23,10 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
             <img src="/logo.png" alt="Martin Masale" className="drawer-logo-img" />
             <div className="brand-text">
               <span className="brand-title" style={{ color: 'var(--parchment-light)', fontSize: '1.25rem' }}>
-                Martin Masale
+                {t('brandTitle')}
               </span>
               <span className="brand-subtitle" style={{ color: 'var(--turmeric-gold)' }}>
-                मार्टिन मसाले
+                {t('brandSubtitle')}
               </span>
             </div>
           </a>
@@ -58,56 +59,41 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
 
         <ul className="drawer-nav-list">
           <li>
-            <a href="#" className="drawer-link hindi-drawer-link" onClick={onClose}>
-              <span>🏠 होम</span> <i className="fa-solid fa-angle-right"></i>
+            <a href="#" className="drawer-link" onClick={onClose}>
+              <span>🏠 {t('navHome')}</span> <i className="fa-solid fa-angle-right"></i>
             </a>
           </li>
           <li>
-            <a href="#pure-spices" className="drawer-link hindi-drawer-link" onClick={onClose}>
-              <span>🌾 पिसे मसाले</span> <i className="fa-solid fa-angle-right"></i>
+            <a href="#pure-spices" className="drawer-link" onClick={onClose}>
+              <span>🌾 {t('navGroundSpices')}</span> <i className="fa-solid fa-angle-right"></i>
             </a>
           </li>
           <li>
-            <a href="#blended-spices" className="drawer-link hindi-drawer-link" onClick={onClose}>
-              <span>🔥 मिक्स मसाले</span> <i className="fa-solid fa-angle-right"></i>
+            <a href="#blended-spices" className="drawer-link" onClick={onClose}>
+              <span>🔥 {t('navBlendedSpices')}</span> <i className="fa-solid fa-angle-right"></i>
             </a>
           </li>
           <li>
-            <a href="#whole-spices" className="drawer-link hindi-drawer-link" onClick={onClose}>
-              <span>🌱 खड़े मसाले</span> <i className="fa-solid fa-angle-right"></i>
+            <a href="#whole-spices" className="drawer-link" onClick={onClose}>
+              <span>🌱 {t('navWholeSpices')}</span> <i className="fa-solid fa-angle-right"></i>
             </a>
           </li>
           <li>
-            <a href="#cart" className="drawer-link hindi-drawer-link" onClick={onClose}>
-              <span>🛒 शॉपिंग कार्ट (2)</span> <i className="fa-solid fa-angle-right"></i>
-            </a>
-          </li>
-          <li>
-            <a href="#wishlist" className="drawer-link hindi-drawer-link" onClick={onClose}>
-              <span>❤️ मेरी पसंद (Wishlist)</span> <i className="fa-solid fa-angle-right"></i>
-            </a>
-          </li>
-          <li>
-            <a href="#account" className="drawer-link hindi-drawer-link" onClick={onClose}>
-              <span>👤 मेरा खाता (Account)</span> <i className="fa-solid fa-angle-right"></i>
-            </a>
-          </li>
-          <li>
-            <a href="#contact" className="drawer-link hindi-drawer-link" onClick={onClose}>
-              <span>📞 संपर्क व सहायता</span> <i className="fa-solid fa-angle-right"></i>
+            <a href="#contact" className="drawer-link" onClick={onClose}>
+              <span>📞 {t('contact')}</span> <i className="fa-solid fa-angle-right"></i>
             </a>
           </li>
         </ul>
 
         <div className="drawer-footer">
           <p style={{ fontWeight: 700, color: 'var(--text-heading)', marginBottom: '4px' }}>
-            मार्टिन मसाले कस्टमर केयर
+            Martin Masale {t('footerCustomerCare')}
           </p>
           <p style={{ color: 'var(--text-muted)', marginBottom: '10px' }}>
-            टोल फ्री: 1800-MARTIN (1800-627-846)
+            Toll Free: 1800-MARTIN (1800-627-846)
           </p>
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            सोमवार - शनिवार: 9:00 AM से 7:00 PM
+            Mon - Sat: 9:00 AM to 7:00 PM
           </p>
         </div>
       </aside>

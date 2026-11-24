@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface CategoryItem {
   id: string;
-  name: string;
+  nameHi: string;
+  nameEn: string;
   fileNames: string[];
   link: string;
   fallbackSvg: React.ReactNode;
@@ -11,7 +13,8 @@ interface CategoryItem {
 const CATEGORIES: CategoryItem[] = [
   {
     id: 'mirch-powder',
-    name: 'मिर्च पाउडर',
+    nameHi: 'मिर्च पाउडर',
+    nameEn: 'Chilli Powder',
     fileNames: [
       'lalmirch.png',
       'lalmirch.webp',
@@ -36,7 +39,8 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'dhaniya-powder',
-    name: 'धनिया पाउडर',
+    nameHi: 'धनिया पाउडर',
+    nameEn: 'Coriander Powder',
     fileNames: [
       'dhaniya.png',
       'dhaniya.webp',
@@ -70,7 +74,8 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'haldi-powder',
-    name: 'हल्दी पाउडर',
+    nameHi: 'हल्दी पाउडर',
+    nameEn: 'Turmeric Powder',
     fileNames: [
       'haldi.png',
       'haldi.webp',
@@ -94,7 +99,8 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'garam-masala',
-    name: 'गरम मसाला',
+    nameHi: 'गरम मसाला',
+    nameEn: 'Garam Masala',
     fileNames: [
       'garam.png',
       'garam.webp',
@@ -112,7 +118,7 @@ const CATEGORIES: CategoryItem[] = [
         <circle cx="88" cy="91" r="4.5" fill="#4A2512" />
         <circle cx="104" cy="84" r="3.5" fill="#2E160A" />
         <path d="M34,50 Q70,10 106,50 Z" fill="#7D441E" />
-        <path d="M70,16 Q88,34 106,50 L70,50 Z" fill="#5E3012" />
+        <path d="M70,16 Q88,34 106,50 L70,50 Z" fill="#5E3319" />
         <path d="M30,48 C30,82 110,82 110,48 Z" fill="#5E3319" />
         <ellipse cx="70" cy="48" rx="40" ry="9" fill="none" stroke="#854D2B" strokeWidth="3" />
       </svg>
@@ -120,7 +126,8 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'kitchen-king-masala',
-    name: 'किचन किंग मसाला',
+    nameHi: 'किचन किंग मसाला',
+    nameEn: 'Kitchen King',
     fileNames: [
       'kitchenking.png',
       'kitchenking.webp',
@@ -151,7 +158,8 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'meat-masala',
-    name: 'मीट मसाला',
+    nameHi: 'मीट मसाला',
+    nameEn: 'Meat Masala',
     fileNames: [
       'meat.png',
       'meat.webp',
@@ -180,6 +188,9 @@ const CategoryCard: React.FC<{
   cat: CategoryItem;
   onSelectCategory?: (id: string) => void;
 }> = ({ cat, onSelectCategory }) => {
+  const { language } = useLanguage();
+  const displayName = language === 'en' ? cat.nameEn : cat.nameHi;
+
   // Candidate paths strictly from /categories/ folder
   const candidatePaths = cat.fileNames.map((fileName) => `/categories/${fileName}`);
 
@@ -207,7 +218,7 @@ const CategoryCard: React.FC<{
         {!hasFailedAll ? (
           <img
             src={candidatePaths[currentIndex]}
-            alt={cat.name}
+            alt={displayName}
             className="category-real-image"
             onError={handleError}
           />
@@ -215,7 +226,7 @@ const CategoryCard: React.FC<{
           cat.fallbackSvg
         )}
       </div>
-      <span className="category-card-name">{cat.name}</span>
+      <span className="category-card-name">{displayName}</span>
     </a>
   );
 };
@@ -223,6 +234,8 @@ const CategoryCard: React.FC<{
 export const ShopByCategory: React.FC<{
   onSelectCategory?: (id: string) => void;
 }> = ({ onSelectCategory }) => {
+  const { language } = useLanguage();
+
   return (
     <section className="shop-by-category-section" aria-label="Shop By Category">
       <div className="category-section-container">
@@ -234,7 +247,9 @@ export const ShopByCategory: React.FC<{
             <span className="ornament-diamond">❖</span>
           </div>
 
-          <h2 className="category-main-heading">SHOP BY CATEGORY</h2>
+          <h2 className="category-main-heading">
+            {language === 'en' ? 'SHOP BY CATEGORY' : 'मार्टिन मसाले श्रेणियां'}
+          </h2>
 
           {/* Right Ornamental Line */}
           <div className="ornamental-line-box">
@@ -253,13 +268,23 @@ export const ShopByCategory: React.FC<{
             />
           ))}
 
-          {/* 7th Item: सभी उत्पाद देखें → */}
+          {/* 7th Item: सभी उत्पाद देखें → / View All Products → */}
           <div className="category-all-wrapper">
             <a href="#products" className="category-view-all-circle">
               <span className="view-all-text">
-                सभी<br />
-                उत्पाद<br />
-                देखें <span className="arrow-icon">→</span>
+                {language === 'en' ? (
+                  <>
+                    View<br />
+                    All<br />
+                    Products <span className="arrow-icon">→</span>
+                  </>
+                ) : (
+                  <>
+                    सभी<br />
+                    उत्पाद<br />
+                    देखें <span className="arrow-icon">→</span>
+                  </>
+                )}
               </span>
             </a>
           </div>
