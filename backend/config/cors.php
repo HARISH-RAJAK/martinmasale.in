@@ -17,6 +17,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+// Ensure uncaught exceptions or fatal errors return clean JSON instead of empty 500 body
+set_exception_handler(function ($e) {
+    if (!headers_sent()) {
+        http_response_code(500);
+        header("Content-Type: application/json; charset=UTF-8");
+    }
+    echo json_encode([
+        'success' => false,
+        'message' => 'Server error: ' . $e->getMessage(),
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+});
+
+register_shutdown_function(function () {
+    $err = error_get_last();
+    if ($err && in_array($err['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        if (!headers_sent()) {
+            http_response_code(500);
+            header("Content-Type: application/json; charset=UTF-8");
+        }
+        echo json_encode([
+            'success' => false,
+            'message' => 'PHP fatal error: ' . $err['message'],
+        ], JSON_UNESCAPED_UNICODE);
+    }
+});
+
 // Helper function to read JSON input
 function getJsonInput(): array {
     $input = file_get_contents('php://input');

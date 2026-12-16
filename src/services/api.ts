@@ -34,6 +34,25 @@ export const setAdminUser = (user: any) => {
   localStorage.setItem('martin_admin_user', JSON.stringify(user));
 };
 
+async function parseSafeJson<T>(res: Response): Promise<{ success: boolean; message: string; data?: T }> {
+  const rawText = await res.text();
+  if (!rawText || !rawText.trim()) {
+    return {
+      success: false,
+      message: `Backend returned an empty response (HTTP ${res.status}). Check PHP/MySQL setup on Hostinger.`,
+    };
+  }
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    const preview = rawText.replace(/<[^>]+>/g, ' ').trim().slice(0, 140);
+    return {
+      success: false,
+      message: `Invalid server response (HTTP ${res.status}): ${preview || 'Non-JSON output'}`,
+    };
+  }
+}
+
 async function request<T>(
   endpoint: string,
   options: RequestInit = {}
@@ -57,8 +76,7 @@ async function request<T>(
       headers,
     });
 
-    const data = await res.json();
-    return data;
+    return await parseSafeJson<T>(res);
   } catch (err: any) {
     return {
       success: false,
@@ -219,7 +237,9 @@ export const apiDeleteBanner = async (id: number) => {
 // -------------------------------------------------------------
 // Image Upload
 // -------------------------------------------------------------
-export const apiUploadImage = async (file: File) => {
+export const apiUploadImage = async (
+  file: File
+): Promise<{ success: boolean; message: string; data?: { url: string; filename: string; size: number; mime: string } }> => {
   const token = getAdminToken();
   const formData = new FormData();
   formData.append('file', file);
@@ -236,7 +256,7 @@ export const apiUploadImage = async (file: File) => {
       headers,
       body: formData,
     });
-    return await res.json();
+    return await parseSafeJson<{ url: string; filename: string; size: number; mime: string }>(res);
   } catch (err: any) {
     return {
       success: false,

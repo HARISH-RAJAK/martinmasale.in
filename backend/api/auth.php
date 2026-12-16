@@ -3,11 +3,13 @@
 require_once dirname(__DIR__) . '/config/cors.php';
 require_once dirname(__DIR__) . '/config/db.php';
 require_once dirname(__DIR__) . '/helpers/auth.php';
+require_once dirname(__DIR__) . '/helpers/bootstrap.php';
 
 $action = $_GET['action'] ?? 'login';
 $method = $_SERVER['REQUEST_METHOD'];
 
 $db = Database::getConnection();
+ensureDatabaseSchema($db);
 
 if ($action === 'login' && $method === 'POST') {
     $data = getJsonInput();

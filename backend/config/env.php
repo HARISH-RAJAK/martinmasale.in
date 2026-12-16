@@ -24,9 +24,12 @@ function loadEnv($filePath = null) {
             $key = trim($key);
             $value = trim($value);
 
-            // Strip quotes if present
-            if ((str_starts_with($value, '"') && str_ends_with($value, '"')) ||
-                (str_starts_with($value, "'") && str_ends_with($value, "'"))) {
+            // Strip quotes if present (PHP 7.x & 8.x compatible)
+            $len = strlen($value);
+            if ($len >= 2 && (
+                ($value[0] === '"' && $value[$len - 1] === '"') ||
+                ($value[0] === "'" && $value[$len - 1] === "'")
+            )) {
                 $value = substr($value, 1, -1);
             }
 
