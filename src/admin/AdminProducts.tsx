@@ -1,250 +1,286 @@
 import React, { useState, useEffect } from 'react';
 import { apiGetProducts, apiGetCategories, apiDeleteProduct } from '../services/api';
-import { AdminProductForm } from './AdminProductForm';
 import { PRODUCTS } from '../data/products';
+import { AdminProductForm } from './AdminProductForm';
 
 export const AdminProducts: React.FC = () => {
   const [products, setProducts] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
-  const [search, setSearch] = useState('');
-  const [selectedCat, setSelectedCat] = useState<number | 0>(0);
   const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState('');
+  const [selectedCat, setSelectedCat] = useState<string>('');
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
 
-  const loadProducts = async () => {
+  const loadData = async () => {
     setLoading(true);
-    const catRes = await apiGetCategories(true);
-    if (catRes.success && catRes.data) {
-      setCategories(catRes.data);
+    const [prodRes, catRes] = await Promise.all([
+      apiGetProducts(selectedCat ? Number(selectedCat) : undefined, undefined, true),
+      apiGetCategories(true),
+    ]);
+
+    if (prodRes.success && prodRes.data && prodRes.data.length > 0) {
+      setProducts(prodRes.data);
+    } else {
+      // Local catalog fallback if backend database has not been seeded yet
+      setProducts(
+        PRODUCTS.map((p, idx) => ({
+          id: idx + 1,
+          name_hindi: p.nameHindi,
+          name_english: p.nameEnglish,
+          slug: p.id,
+          category_id: p.category === 'ground' ? 1 : 2,
+          category_name_hindi: p.category === 'ground' ? 'Organic Spices' : 'Specialty Powders',
+          tag: p.tagEn || p.tag,
+          rating: p.rating,
+          review_count: p.reviewCount,
+          image: p.image,
+          variants: p.variants,
+          features: p.featuresEn || p.features,
+          short_desc: p.shortDescEn || p.shortDesc,
+          full_desc: p.fullDescEn || p.fullDesc,
+          ingredients: p.ingredientsEn || p.ingredients,
+          how_to_use: p.howToUseEn || p.howToUse,
+          fssai_number: p.fssaiNumber,
+          shelf_life: p.shelfLifeEn || p.shelfLife,
+          is_active: 1,
+          is_featured: 1,
+        }))
+      );
     }
 
-    const res = await apiGetProducts(selectedCat || undefined, undefined, true);
-    if (res.success && res.data && res.data.length > 0) {
-      setProducts(res.data);
-    } else {
-      // Fallback to initial PRODUCTS data so table always displays items
-      const fallbackList = PRODUCTS.map((p, idx) => ({
-        id: idx + 1,
-        name_hindi: p.nameHindi,
-        name_english: p.nameEnglish,
-        slug: p.id,
-        category_name_hindi: p.category === 'ground' ? 'पिसे मसाले' : 'मिश्रित व शाही मसाले',
-        category_id: p.category === 'ground' ? 1 : 2,
-        tag: p.tag || '100% शुद्ध',
-        rating: p.rating,
-        review_count: p.reviewCount,
-        image: p.image,
-        variants: p.variants,
-        features: p.features,
-        short_desc: p.shortDesc,
-        full_desc: p.fullDesc,
-        ingredients: p.ingredients,
-        how_to_use: p.howToUse,
-        fssai_number: p.fssaiNumber,
-        shelf_life: p.shelfLife,
-        is_active: 1,
-        is_featured: 1,
-      }));
-      setProducts(fallbackList);
+    if (catRes.success && catRes.data) {
+      setCategories(catRes.data);
     }
     setLoading(false);
   };
 
   useEffect(() => {
-    loadProducts();
+    loadData();
   }, [selectedCat]);
 
-  const openAddForm = () => {
-    setEditingProduct(null);
-    setFormOpen(true);
-  };
-
-  const openEditForm = (prod: any) => {
-    setEditingProduct(prod);
-    setFormOpen(true);
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!window.confirm('क्या आप वाकई इस उत्पाद को हटाना चाहते हैं?')) return;
+  const handleDelete = async (id: number, name: string) => {
+    if (!window.confirm(`Are you sure you want to delete "${name}"?`)) return;
     const res = await apiDeleteProduct(id);
     if (res.success) {
-      loadProducts();
+      loadData();
     } else {
-      alert(res.message);
+      alert(res.message || 'Could not delete product. Please make sure you are logged in to the live PHP backend.');
     }
   };
 
   const filteredProducts = products.filter((p) => {
-    const term = search.toLowerCase();
-    const nameH = (p.name_hindi || p.nameHindi || '').toLowerCase();
-    const nameE = (p.name_english || p.nameEnglish || '').toLowerCase();
-    return nameH.includes(term) || nameE.includes(term);
+    const q = search.toLowerCase();
+    return (
+      (p.name_english && p.name_english.toLowerCase().includes(q)) ||
+      (p.name_hindi && p.name_hindi.toLowerCase().includes(q)) ||
+      (p.slug && p.slug.toLowerCase().includes(q))
+    );
   });
 
   return (
-    <div>
+    <div className="admin-products-view">
       <div className="admin-section-header">
-        <div>
-          <h2 style={{ margin: '0 0 4px', fontSize: '1.25rem', color: '#0F172A' }}>
-            उत्पाद प्रबंधन (Products Catalog)
-          </h2>
-          <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748B' }}>
-            सभी मसाले, वजन/कीमत, टैग, रेटिंग, विवरण और तस्वीरें जोड़ें या बदलें
-          </p>
-        </div>
-
         <div className="admin-filters-row">
           <input
             type="text"
             className="admin-search-input"
-            placeholder="🔍 उत्पाद खोजें..."
+            placeholder="Search spice by name or slug..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-
           <select
             className="admin-select"
             value={selectedCat}
-            onChange={(e) => setSelectedCat(Number(e.target.value))}
+            onChange={(e) => setSelectedCat(e.target.value)}
           >
-            <option value={0}>सभी श्रेणियां</option>
+            <option value="">All Categories</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name_hindi}
+                {c.name_english || c.name_hindi}
               </option>
             ))}
           </select>
-
-          <button type="button" className="btn-admin-primary" onClick={openAddForm}>
-            <i className="fa-solid fa-plus"></i> नया मसाला जोड़ें
-          </button>
         </div>
+
+        <button
+          className="btn-admin-primary"
+          onClick={() => {
+            setEditingProduct(null);
+            setFormOpen(true);
+          }}
+        >
+          <i className="fa-solid fa-plus"></i>
+          Add New Spice Packet
+        </button>
       </div>
 
       <div className="admin-table-card">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th style={{ width: '60px' }}>फोटो</th>
-              <th>मसाले का नाम</th>
-              <th>कैटेगरी</th>
-              <th>टैग</th>
-              <th>रेटिंग (स्टार्स)</th>
-              <th>वजन / कीमतें (Variants)</th>
-              <th>स्थिति</th>
-              <th style={{ textAlign: 'right' }}>कार्रवाई</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
+        {loading ? (
+          <div style={{ padding: '40px', textAlign: 'center', color: '#64748B' }}>
+            <i className="fa-solid fa-spinner fa-spin fa-2x"></i>
+            <p style={{ marginTop: '10px' }}>Loading product catalog...</p>
+          </div>
+        ) : (
+          <table className="admin-table">
+            <thead>
               <tr>
-                <td colSpan={8} style={{ textAlign: 'center', padding: '30px' }}>
-                  लोड हो रहा है...
-                </td>
+                <th>Image</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Variants & Pricing</th>
+                <th>Rating</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
-            ) : filteredProducts.length === 0 ? (
-              <tr>
-                <td colSpan={8} style={{ textAlign: 'center', padding: '30px' }}>
-                  कोई उत्पाद नहीं मिला।
-                </td>
-              </tr>
-            ) : (
-              filteredProducts.map((p) => {
-                const variantsList = p.variants || [];
-                const firstVar = variantsList[0] || { weight: '100g', price: 0 };
-                const lastVar = variantsList[variantsList.length - 1] || firstVar;
+            </thead>
+            <tbody>
+              {filteredProducts.length === 0 ? (
+                <tr>
+                  <td colSpan={7} style={{ textAlign: 'center', padding: '30px', color: '#94A3B8' }}>
+                    No spice products found matching your filter.
+                  </td>
+                </tr>
+              ) : (
+                filteredProducts.map((p) => {
+                  const firstImg =
+                    p.image ||
+                    (p.images && p.images[0]?.image_url) ||
+                    '/packets/red-chilli-powder.png';
+                  const variantsCount = p.variants?.length || 0;
+                  const firstVar = p.variants?.[0];
 
-                return (
-                  <tr key={p.id || p.slug}>
-                    <td>
-                      <img
-                        src={p.image || p.image_url || (p.images && p.images[0]?.image_url) || '/categories/lalmirch.png'}
-                        alt={p.name_hindi || p.nameHindi}
-                        className="thumb-preview-img"
-                      />
-                    </td>
-                    <td>
-                      <div>
-                        <strong>{p.name_hindi || p.nameHindi}</strong>
-                        <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
-                          {p.name_english || p.nameEnglish}
+                  return (
+                    <tr key={p.id}>
+                      <td>
+                        <img
+                          src={firstImg}
+                          alt={p.name_english || p.name_hindi}
+                          className="thumb-preview-img"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = '/packets/red-chilli-powder.png';
+                          }}
+                        />
+                      </td>
+                      <td>
+                        <div style={{ fontWeight: 700, color: '#0F172A' }}>
+                          {p.name_english || p.name_hindi}
                         </div>
-                      </div>
-                    </td>
-                    <td>
-                      <span style={{ fontSize: '0.82rem', color: '#630D0D', fontWeight: 600 }}>
-                        {p.category_name_hindi || (p.category === 'ground' ? 'पिसे मसाले' : 'मिश्रित मसाले')}
-                      </span>
-                      {p.subcategory_name_hindi && (
-                        <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
-                          {p.subcategory_name_hindi}
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      {p.tag ? (
-                        <span style={{ background: '#FEF3C7', color: '#92400E', padding: '2px 8px', borderRadius: '12px', fontSize: '0.74rem', fontWeight: 700 }}>
-                          {p.tag}
+                        {p.name_hindi && p.name_english && (
+                          <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                            {p.name_hindi}
+                          </div>
+                        )}
+                        {p.tag && (
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              background: '#FEF3C7',
+                              color: '#92400E',
+                              padding: '2px 6px',
+                              borderRadius: '4px',
+                              fontWeight: 700,
+                              marginTop: '3px',
+                              display: 'inline-block',
+                            }}
+                          >
+                            {p.tag}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#007B43' }}>
+                          {p.category_name_english || p.category_name_hindi || 'Organic Spices'}
                         </span>
-                      ) : (
-                        <span style={{ color: '#CBD5E1' }}>—</span>
-                      )}
-                    </td>
-                    <td>
-                      <span style={{ color: '#D97706', fontWeight: 700 }}>★ {p.rating}</span>
-                      <span style={{ fontSize: '0.74rem', color: '#94A3B8', marginLeft: '4px' }}>
-                        ({p.review_count || p.reviewCount})
-                      </span>
-                    </td>
-                    <td>
-                      <div style={{ fontSize: '0.82rem' }}>
-                        <strong>₹{firstVar.price}</strong>
-                        {variantsList.length > 1 && ` - ₹${lastVar.price}`}
-                        <div style={{ fontSize: '0.72rem', color: '#64748B' }}>
-                          {variantsList.map((v: any) => v.weight).join(', ')}
+                      </td>
+                      <td>
+                        {firstVar ? (
+                          <div>
+                            <span style={{ fontWeight: 700 }}>₹{firstVar.price}</span>{' '}
+                            <span style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                              ({firstVar.weight})
+                            </span>
+                            {variantsCount > 1 && (
+                              <span
+                                style={{
+                                  fontSize: '0.72rem',
+                                  color: '#0369A1',
+                                  display: 'block',
+                                }}
+                              >
+                                +{variantsCount - 1} more pack sizes
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span style={{ color: '#94A3B8', fontSize: '0.78rem' }}>
+                            No pack sizes
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <span style={{ color: '#D97706', fontWeight: 700 }}>★ {p.rating}</span>
+                        <span
+                          style={{
+                            fontSize: '0.72rem',
+                            color: '#64748B',
+                            display: 'block',
+                          }}
+                        >
+                          ({p.review_count || 0} reviews)
+                        </span>
+                      </td>
+                      <td>
+                        <span
+                          className={`status-badge ${p.is_active === 0 ? 'inactive' : 'active'}`}
+                        >
+                          {p.is_active === 0 ? 'Hidden' : 'Live'}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="table-actions">
+                          <button
+                            className="btn-action-edit"
+                            title="Edit Product"
+                            onClick={() => {
+                              setEditingProduct(p);
+                              setFormOpen(true);
+                            }}
+                          >
+                            <i className="fa-solid fa-pen"></i>
+                          </button>
+                          <button
+                            className="btn-action-delete"
+                            title="Delete Product"
+                            onClick={() =>
+                              handleDelete(p.id, p.name_english || p.name_hindi)
+                            }
+                          >
+                            <i className="fa-solid fa-trash"></i>
+                          </button>
                         </div>
-                      </div>
-                    </td>
-                    <td>
-                      <span className={`status-badge ${p.is_active !== 0 ? 'active' : 'inactive'}`}>
-                        {p.is_active !== 0 ? 'सक्रिय' : 'बंद'}
-                      </span>
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
-                        <button
-                          type="button"
-                          className="btn-action-edit"
-                          onClick={() => openEditForm(p)}
-                          title="एडिट करें"
-                        >
-                          <i className="fa-solid fa-pen"></i>
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-action-delete"
-                          onClick={() => handleDelete(p.id)}
-                          title="डिलीट करें"
-                        >
-                          <i className="fa-solid fa-trash"></i>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        )}
       </div>
 
-      {/* Product Form Modal */}
       {formOpen && (
         <AdminProductForm
           initialProduct={editingProduct}
-          onClose={() => setFormOpen(false)}
-          onSaved={() => loadProducts()}
+          onClose={() => {
+            setFormOpen(false);
+            setEditingProduct(null);
+          }}
+          onSaved={() => {
+            setFormOpen(false);
+            setEditingProduct(null);
+            loadData();
+          }}
         />
       )}
     </div>

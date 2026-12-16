@@ -7,6 +7,7 @@ import { FeaturesBar } from './components/FeaturesBar';
 import { ShopByCategory } from './components/ShopByCategory';
 import { AboutRecipeBanner } from './components/AboutRecipeBanner';
 import { ProductGrid } from './components/ProductGrid';
+import { SpiceWheels } from './components/SpiceWheels';
 import { PhoneShowcase } from './components/PhoneShowcase';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { Footer } from './components/Footer';
@@ -180,7 +181,10 @@ function App() {
               products={allProducts}
             />
 
-            {/* 8. Mobile Screen Gallery (16 Phones Wave Mockup Showcase) */}
+            {/* 8. Dual Rotating Spice Wheels Showcase */}
+            <SpiceWheels />
+
+            {/* 9. Mobile Screen Gallery (16 Cards Strip Showcase) */}
             <PhoneShowcase />
 
             {/* Empty Content Canvas for Next Sections */}

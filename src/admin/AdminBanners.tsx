@@ -13,7 +13,7 @@ export const AdminBanners: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState<any | null>(null);
 
-  // Form
+  // Form states
   const [title, setTitle] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [mobileImageUrl, setMobileImageUrl] = useState('');
@@ -28,14 +28,14 @@ export const AdminBanners: React.FC = () => {
   const fetchBanners = async () => {
     setLoading(true);
     const res = await apiGetBanners(undefined, true);
-    if (res.success && res.data) {
+    if (res.success && res.data && res.data.length > 0) {
       setBanners(res.data);
     } else {
       setBanners([
-        { id: 1, title: 'Martin Masale Banner 1', image_url: '/1.png', mobile_image_url: '/mobile-1.png', link_url: '#banner-1', banner_type: 'hero', sort_order: 1, is_active: 1 },
-        { id: 2, title: 'Martin Masale Banner 2', image_url: '/2.png', mobile_image_url: '/mobile-2.png', link_url: '#banner-2', banner_type: 'hero', sort_order: 2, is_active: 1 },
-        { id: 3, title: 'Martin Masale Signature Spices', image_url: '/1.png', mobile_image_url: '/mobile-3.png', link_url: '#banner-3', banner_type: 'hero', sort_order: 3, is_active: 1 },
-        { id: 4, title: 'About & Recipes Banner', image_url: '/about-recipes-banner.jpg', mobile_image_url: '', link_url: '#recipes', banner_type: 'promo', sort_order: 4, is_active: 1 },
+        { id: 1, title: 'Martin Masala™ Collection Banner 1', image_url: '/1.png', mobile_image_url: '/mobile-1.png', link_url: '#product-catalog', banner_type: 'hero', sort_order: 1, is_active: 1 },
+        { id: 2, title: 'Farm-Fresh Turmeric & Chilli Banner', image_url: '/2.png', mobile_image_url: '/mobile-2.png', link_url: '#product-catalog', banner_type: 'hero', sort_order: 2, is_active: 1 },
+        { id: 3, title: 'Specialty Organic Range Banner', image_url: '/3.png', mobile_image_url: '/mobile-3.png', link_url: '#product-catalog', banner_type: 'hero', sort_order: 3, is_active: 1 },
+        { id: 4, title: 'About & Recipes Promo Banner', image_url: '/about-recipes-banner.jpg', mobile_image_url: '', link_url: '#recipes', banner_type: 'promo', sort_order: 4, is_active: 1 },
       ]);
     }
     setLoading(false);
@@ -50,7 +50,7 @@ export const AdminBanners: React.FC = () => {
     setTitle('');
     setImageUrl('/1.png');
     setMobileImageUrl('/mobile-1.png');
-    setLinkUrl('#');
+    setLinkUrl('#product-catalog');
     setBannerType('hero');
     setSortOrder(banners.length + 1);
     setIsActive(1);
@@ -79,7 +79,7 @@ export const AdminBanners: React.FC = () => {
     if (res.success && res.data?.url) {
       setImageUrl(res.data.url);
     } else {
-      alert(res.message || 'इमेज अपलोड विफल रहा।');
+      alert(res.message || 'Desktop banner image upload failed.');
     }
     setUploading(false);
   };
@@ -92,7 +92,7 @@ export const AdminBanners: React.FC = () => {
     if (res.success && res.data?.url) {
       setMobileImageUrl(res.data.url);
     } else {
-      alert(res.message || 'मोबाइल इमेज अपलोड विफल रहा।');
+      alert(res.message || 'Mobile banner image upload failed.');
     }
     setUploadingMobile(false);
   };
@@ -117,7 +117,7 @@ export const AdminBanners: React.FC = () => {
         setModalOpen(false);
         fetchBanners();
       } else {
-        setFeedback(res.message);
+        setFeedback(res.message || 'Failed to update banner.');
       }
     } else {
       const res = await apiCreateBanner(payload);
@@ -125,19 +125,25 @@ export const AdminBanners: React.FC = () => {
         setModalOpen(false);
         fetchBanners();
       } else {
-        setFeedback(res.message);
+        setFeedback(res.message || 'Failed to create banner.');
       }
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('क्या आप वाकई इस बैनर को हटाना चाहते हैं?')) return;
+    if (!window.confirm('Are you sure you want to delete this banner?')) return;
     const res = await apiDeleteBanner(id);
     if (res.success) {
       fetchBanners();
     } else {
-      alert(res.message);
+      alert(res.message || 'Delete failed.');
     }
+  };
+
+  const getTypeBadge = (type: string) => {
+    if (type === 'hero') return { label: 'Hero Slider', bg: '#ECFDF5', color: '#007B43' };
+    if (type === 'promo') return { label: 'About & Recipes Promo', bg: '#FEF3C7', color: '#92400E' };
+    return { label: 'Gallery / Strip Card', bg: '#EFF6FF', color: '#1D4ED8' };
   };
 
   return (
@@ -145,15 +151,15 @@ export const AdminBanners: React.FC = () => {
       <div className="admin-section-header">
         <div>
           <h2 style={{ margin: '0 0 4px', fontSize: '1.25rem', color: '#0F172A' }}>
-            होमपेज बैनर प्रबंधन (Banners)
+            Banners & Media Management
           </h2>
           <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748B' }}>
-            हीरो स्लाइडर और प्रोमो बैनर्स को लाइव बदलें, नए बैनर्स अपलोड करें
+            Upload and manage Hero Slider banners (Desktop & Mobile), About/Recipes Promo banners, and Strip Gallery images
           </p>
         </div>
 
         <button type="button" className="btn-admin-primary" onClick={openAddModal}>
-          <i className="fa-solid fa-plus"></i> नया बैनर जोड़ें
+          <i className="fa-solid fa-plus"></i> Add New Banner
         </button>
       </div>
 
@@ -161,88 +167,91 @@ export const AdminBanners: React.FC = () => {
         <table className="admin-table">
           <thead>
             <tr>
-              <th style={{ width: '120px' }}>बैनर प्रीव्यू</th>
-              <th>शीर्षक (Title)</th>
-              <th>प्रकार (Type)</th>
-              <th>लिंक यूआरएल</th>
-              <th>क्रम</th>
-              <th>स्थिति</th>
-              <th style={{ textAlign: 'right' }}>कार्रवाई</th>
+              <th style={{ width: '140px' }}>Preview (Desktop / Mobile)</th>
+              <th>Banner Title</th>
+              <th>Placement Type</th>
+              <th>Target Link</th>
+              <th>Order</th>
+              <th>Status</th>
+              <th style={{ textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
                 <td colSpan={7} style={{ textAlign: 'center', padding: '30px' }}>
-                  लोड हो रहा है...
+                  Loading banners...
                 </td>
               </tr>
             ) : banners.length === 0 ? (
               <tr>
                 <td colSpan={7} style={{ textAlign: 'center', padding: '30px' }}>
-                  कोई बैनर उपलब्ध नहीं है।
+                  No banners found. Click "Add New Banner" to upload one.
                 </td>
               </tr>
             ) : (
-              banners.map((b) => (
-                <tr key={b.id}>
-                  <td>
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                      <img
-                        src={b.image_url}
-                        alt={b.title}
-                        title="Desktop Banner"
-                        style={{ width: '85px', height: '42px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #CBD5E1' }}
-                      />
-                      {b.mobile_image_url && (
+              banners.map((b) => {
+                const badge = getTypeBadge(b.banner_type);
+                return (
+                  <tr key={b.id}>
+                    <td>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                         <img
-                          src={b.mobile_image_url}
-                          alt="Mobile Banner"
-                          title="Mobile Banner (3:4)"
-                          style={{ width: '32px', height: '42px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #CBD5E1' }}
+                          src={b.image_url}
+                          alt={b.title}
+                          title="Desktop Banner"
+                          style={{ width: '85px', height: '42px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #CBD5E1' }}
                         />
-                      )}
-                    </div>
-                  </td>
-                  <td>
-                    <strong>{b.title}</strong>
-                  </td>
-                  <td>
-                    <span style={{ background: b.banner_type === 'hero' ? '#EFF6FF' : '#FDF2F8', color: b.banner_type === 'hero' ? '#1D4ED8' : '#DB2777', padding: '2px 8px', borderRadius: '12px', fontSize: '0.74rem', fontWeight: 700 }}>
-                      {b.banner_type === 'hero' ? 'हीरो स्लाइडर' : 'प्रोमो बैनर'}
-                    </span>
-                  </td>
-                  <td>
-                    <code>{b.link_url}</code>
-                  </td>
-                  <td>{b.sort_order}</td>
-                  <td>
-                    <span className={`status-badge ${b.is_active ? 'active' : 'inactive'}`}>
-                      {b.is_active ? 'सक्रिय' : 'बंद'}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
-                      <button
-                        type="button"
-                        className="btn-action-edit"
-                        onClick={() => openEditModal(b)}
-                        title="एडिट करें"
-                      >
-                        <i className="fa-solid fa-pen"></i>
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-action-delete"
-                        onClick={() => handleDelete(b.id)}
-                        title="डिलीट करें"
-                      >
-                        <i className="fa-solid fa-trash"></i>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
+                        {b.mobile_image_url && (
+                          <img
+                            src={b.mobile_image_url}
+                            alt="Mobile Banner"
+                            title="Mobile Banner (3:4)"
+                            style={{ width: '32px', height: '42px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #CBD5E1' }}
+                          />
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <strong>{b.title}</strong>
+                    </td>
+                    <td>
+                      <span style={{ background: badge.bg, color: badge.color, padding: '3px 10px', borderRadius: '12px', fontSize: '0.74rem', fontWeight: 700 }}>
+                        {badge.label}
+                      </span>
+                    </td>
+                    <td>
+                      <code>{b.link_url}</code>
+                    </td>
+                    <td>{b.sort_order}</td>
+                    <td>
+                      <span className={`status-badge ${b.is_active ? 'active' : 'inactive'}`}>
+                        {b.is_active ? 'Active' : 'Hidden'}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
+                        <button
+                          type="button"
+                          className="btn-action-edit"
+                          onClick={() => openEditModal(b)}
+                          title="Edit Banner"
+                        >
+                          <i className="fa-solid fa-pen"></i>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-action-delete"
+                          onClick={() => handleDelete(b.id)}
+                          title="Delete Banner"
+                        >
+                          <i className="fa-solid fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -254,7 +263,7 @@ export const AdminBanners: React.FC = () => {
           <div className="admin-modal-card">
             <div className="admin-modal-header">
               <h3 className="admin-modal-title">
-                {editingBanner ? 'बैनर संपादित करें' : 'नया बैनर जोड़ें'}
+                {editingBanner ? 'Edit Banner' : 'Add New Banner'}
               </h3>
               <button
                 type="button"
@@ -271,32 +280,32 @@ export const AdminBanners: React.FC = () => {
 
                 <div className="form-grid">
                   <div className="form-group full">
-                    <label className="form-label">बैनर शीर्षक (Banner Title): *</label>
+                    <label className="form-label">Banner Title: *</label>
                     <input
                       type="text"
                       className="form-input"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      placeholder="उदा. Martin Masale Special Heritage Banner"
+                      placeholder="e.g. Martin Masala™ Pure Spices Hero Banner"
                       required
                     />
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">बैनर प्रकार (Banner Type):</label>
+                    <label className="form-label">Banner Placement Type:</label>
                     <select
                       className="admin-select"
                       value={bannerType}
                       onChange={(e) => setBannerType(e.target.value)}
                     >
-                      <option value="hero">हीरो स्लाइडर (Hero Carousel Banner)</option>
-                      <option value="promo">प्रोमो बैनर (About & Recipes Strip)</option>
-                      <option value="strip">अन्य प्रोमोशन स्ट्रिप</option>
+                      <option value="hero">Hero Slider Carousel (Top Banner)</option>
+                      <option value="promo">About & Recipes Promo Banner</option>
+                      <option value="strip">Gallery Strip & Wheels Card</option>
                     </select>
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">क्रम (Sort Order):</label>
+                    <label className="form-label">Sort Order:</label>
                     <input
                       type="number"
                       className="form-input"
@@ -306,22 +315,22 @@ export const AdminBanners: React.FC = () => {
                   </div>
 
                   <div className="form-group full">
-                    <label className="form-label">लैपटॉप / डेस्कटॉप बैनर इमेज (Desktop Banner - 3:1 या 1792x592): *</label>
+                    <label className="form-label">Desktop / Primary Image (e.g. 1792×592 for Hero, 2544×416 for Promo): *</label>
                     <div style={{ display: 'flex', gap: '10px' }}>
                       <input
                         type="text"
                         className="form-input"
                         value={imageUrl}
                         onChange={(e) => setImageUrl(e.target.value)}
-                        placeholder="उदा. /1.png या https://..."
+                        placeholder="/1.png or https://..."
                         style={{ flex: 1 }}
                         required
                       />
                       <label
                         className="btn-secondary"
-                        style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
+                        style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer', whiteSpace: 'nowrap' }}
                       >
-                        {uploading ? 'अपलोड...' : '📁 डेस्कटॉप फोटो'}
+                        {uploading ? 'Uploading...' : '📁 Upload Photo'}
                         <input
                           type="file"
                           accept="image/*"
@@ -343,51 +352,53 @@ export const AdminBanners: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="form-group full">
-                    <label className="form-label">मोबाइल बैनर इमेज (Mobile Banner - 3:4 या 720x960):</label>
-                    <div style={{ display: 'flex', gap: '10px' }}>
-                      <input
-                        type="text"
-                        className="form-input"
-                        value={mobileImageUrl}
-                        onChange={(e) => setMobileImageUrl(e.target.value)}
-                        placeholder="उदा. /mobile-1.png या https://..."
-                        style={{ flex: 1 }}
-                      />
-                      <label
-                        className="btn-secondary"
-                        style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
-                      >
-                        {uploadingMobile ? 'अपलोड...' : '📱 मोबाइल फोटो'}
+                  {bannerType === 'hero' && (
+                    <div className="form-group full">
+                      <label className="form-label">Mobile Banner Image (Optional — Portrait 720×960 / 3:4 ratio):</label>
+                      <div style={{ display: 'flex', gap: '10px' }}>
                         <input
-                          type="file"
-                          accept="image/*"
-                          style={{ display: 'none' }}
-                          onChange={handleMobileFileUpload}
-                          disabled={uploadingMobile}
+                          type="text"
+                          className="form-input"
+                          value={mobileImageUrl}
+                          onChange={(e) => setMobileImageUrl(e.target.value)}
+                          placeholder="/mobile-1.png or https://..."
+                          style={{ flex: 1 }}
                         />
-                      </label>
-                    </div>
-
-                    {mobileImageUrl && (
-                      <div style={{ marginTop: '10px' }}>
-                        <img
-                          src={mobileImageUrl}
-                          alt="Mobile Banner Preview"
-                          style={{ width: '90px', height: '120px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #CBD5E1' }}
-                        />
+                        <label
+                          className="btn-secondary"
+                          style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                        >
+                          {uploadingMobile ? 'Uploading...' : '📱 Mobile Photo'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            style={{ display: 'none' }}
+                            onChange={handleMobileFileUpload}
+                            disabled={uploadingMobile}
+                          />
+                        </label>
                       </div>
-                    )}
-                  </div>
+
+                      {mobileImageUrl && (
+                        <div style={{ marginTop: '10px' }}>
+                          <img
+                            src={mobileImageUrl}
+                            alt="Mobile Banner Preview"
+                            style={{ width: '90px', height: '120px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #CBD5E1' }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <div className="form-group full">
-                    <label className="form-label">क्लिक लिंक (Redirect Link URL):</label>
+                    <label className="form-label">Redirect / Target Link URL:</label>
                     <input
                       type="text"
                       className="form-input"
                       value={linkUrl}
                       onChange={(e) => setLinkUrl(e.target.value)}
-                      placeholder="#recipes या #product/lal-mirch-powder"
+                      placeholder="#product-catalog or #product/red-chilli-powder"
                     />
                   </div>
 
@@ -398,7 +409,7 @@ export const AdminBanners: React.FC = () => {
                         checked={isActive === 1}
                         onChange={(e) => setIsActive(e.target.checked ? 1 : 0)}
                       />
-                      <span className="form-label" style={{ margin: 0 }}>सक्रिय रखें (Active on Homepage)</span>
+                      <span className="form-label" style={{ margin: 0 }}>Active (Show on Website)</span>
                     </label>
                   </div>
                 </div>
@@ -410,10 +421,10 @@ export const AdminBanners: React.FC = () => {
                   className="btn-secondary"
                   onClick={() => setModalOpen(false)}
                 >
-                  रद्द करें
+                  Cancel
                 </button>
                 <button type="submit" className="btn-admin-primary">
-                  {editingBanner ? 'अपडेट करें' : 'सहेजें (Save Banner)'}
+                  {editingBanner ? 'Update Banner' : 'Save Banner'}
                 </button>
               </div>
             </form>

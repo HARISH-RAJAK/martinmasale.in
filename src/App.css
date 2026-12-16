@@ -1366,7 +1366,7 @@
   margin: 0;
   display: block;
   line-height: 0;
-  background-color: #4A0C0C;
+  background-color: #0B2D1B;
 }
 
 .about-recipe-banner-container {
@@ -3839,8 +3839,8 @@
   position: relative;
   overflow: hidden;
   cursor: pointer;
-  background: #1A0A05;
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  background: #FAF8F4;
+  border-right: 1px solid rgba(0, 123, 67, 0.14);
   transform: translateY(0);
   transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease, z-index 0.05s ease, border-radius 0.2s ease;
   z-index: 1;
@@ -3851,9 +3851,9 @@
 .spice-strip-item:hover {
   transform: translateY(-26px) !important;
   z-index: 25 !important;
-  box-shadow: 0 24px 45px rgba(0, 0, 0, 0.55), 0 0 25px rgba(221, 160, 24, 0.45) !important;
+  box-shadow: 0 22px 42px rgba(13, 56, 34, 0.22), 0 0 22px rgba(0, 123, 67, 0.28) !important;
   border-radius: 14px;
-  border: 2px solid #DDA018;
+  border: 2px solid #007B43;
 }
 
 .spice-strip-img {
@@ -4203,4 +4203,268 @@
   animation: none !important;
   transition: none !important;
   transform: none !important;
+}
+
+/* ==========================================================================
+   12. DUAL ROTATING SPICE WHEELS SHOWCASE (hm-full / hm-wheels)
+   ========================================================================== */
+.hm-full {
+  width: 100%;
+  padding: 64px 20px 56px;
+  background: linear-gradient(180deg, #FAF8F4 0%, #F1F6F0 50%, #EBF3EA 100%);
+  border-top: 1px solid #D5E2D3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.hm-kick {
+  display: block;
+  font-family: var(--font-sans), var(--font-hindi), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.hm-title {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.08;
+  color: #141414;
+  margin: 0 0 34px;
+  letter-spacing: -0.01em;
+}
+
+/* Dual Interlocking Orbital Wheels Container */
+.hm-wheels {
+  --wheel-size: 640px;
+  --wheel-r: 255px;
+  position: relative;
+  width: 100%;
+  max-width: 1320px;
+  height: 410px;
+  margin: 0 auto;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+}
+
+.wheel {
+  position: absolute;
+  top: 52px;
+  width: var(--wheel-size);
+  height: var(--wheel-size);
+  border-radius: 50%;
+  border: 1.5px dashed rgba(0, 123, 67, 0.22);
+  box-shadow: inset 0 0 60px rgba(0, 123, 67, 0.04);
+}
+
+.wheel.w1 {
+  left: calc(50% - var(--wheel-size) + 28px);
+  animation: hmSpinCW 54s linear infinite;
+}
+
+.wheel.w2 {
+  right: calc(50% - var(--wheel-size) + 28px);
+  animation: hmSpinCCW 54s linear infinite;
+}
+
+.hm-wheels:hover .wheel,
+.hm-wheels:hover .wi-upright {
+  animation-play-state: paused;
+}
+
+.wi {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 78px;
+  height: 120px;
+  margin: -60px 0 0 -39px;
+  transform: rotate(calc(360deg / var(--n) * var(--i))) translateY(calc(-1 * var(--wheel-r))) rotate(calc(-360deg / var(--n) * var(--i)));
+  text-decoration: none;
+  display: block;
+  z-index: 2;
+}
+
+.wi-upright {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #FAF8F4;
+  border: 1.5px solid rgba(0, 123, 67, 0.22);
+  box-shadow: 0 8px 20px rgba(13, 56, 34, 0.14);
+  transition: transform 0.3s var(--framer-ease), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.wheel.w1 .wi-upright {
+  animation: hmSpinCCW 54s linear infinite;
+}
+
+.wheel.w2 .wi-upright {
+  animation: hmSpinCW 54s linear infinite;
+}
+
+.wi:hover .wi-upright {
+  transform: scale(1.16) translateY(-4px);
+  border-color: var(--primary);
+  box-shadow: 0 14px 28px rgba(0, 123, 67, 0.28);
+  z-index: 10;
+}
+
+.wi img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+@keyframes hmSpinCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes hmSpinCCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+/* CTA Button (hm-btn hm-ghost) */
+.hm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-family: var(--font-sans), var(--font-hindi), sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s var(--framer-ease);
+}
+
+.hm-ghost {
+  background: #FAF8F4;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+  box-shadow: 0 4px 14px rgba(0, 123, 67, 0.08);
+}
+
+.hm-ghost:hover {
+  background: var(--primary);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 123, 67, 0.24);
+}
+
+/* Bottom Callout Banner (hm-sch) */
+.hm-sch {
+  width: 100%;
+  max-width: 1060px;
+  margin: 44px auto 0;
+  padding: 28px 34px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0D3822 0%, #144D30 100%);
+  border: 1px solid rgba(255, 196, 0, 0.35);
+  box-shadow: 0 16px 36px rgba(13, 56, 34, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  text-align: left;
+}
+
+.hm-sch .hm-kick {
+  color: #FFC400;
+  margin-bottom: 4px;
+}
+
+.hm-sch h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(22px, 2.6vw, 32px);
+  font-weight: 700;
+  color: #FAF8F4;
+  margin: 4px 0 0;
+  line-height: 1.2;
+}
+
+.hm-sch .hm-ghost {
+  background: #FFC400;
+  color: #141414;
+  border-color: #FFC400;
+  flex-shrink: 0;
+}
+
+.hm-sch .hm-ghost:hover {
+  background: #FFD133;
+  border-color: #FFD133;
+  color: #141414;
+  box-shadow: 0 10px 24px rgba(255, 196, 0, 0.35);
+}
+
+@media (max-width: 960px) {
+  .hm-wheels {
+    --wheel-size: 460px;
+    --wheel-r: 185px;
+    height: 310px;
+  }
+  .wheel.w1 {
+    left: calc(50% - var(--wheel-size) + 20px);
+  }
+  .wheel.w2 {
+    right: calc(50% - var(--wheel-size) + 20px);
+  }
+  .wi {
+    width: 62px;
+    height: 94px;
+    margin: -47px 0 0 -31px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hm-full {
+    padding: 40px 12px 36px;
+  }
+  .hm-wheels {
+    --wheel-size: 360px;
+    --wheel-r: 145px;
+    height: 260px;
+  }
+  .wheel {
+    top: 40px;
+  }
+  .wheel.w1 {
+    left: 50%;
+    margin-left: calc(-0.5 * var(--wheel-size));
+  }
+  .wheel.w2 {
+    display: none;
+  }
+  .wi {
+    width: 56px;
+    height: 86px;
+    margin: -43px 0 0 -28px;
+  }
+  .hm-sch {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px 20px;
+    gap: 16px;
+    margin-top: 30px;
+  }
+  .hm-sch .hm-btn {
+    width: 100%;
+  }
 }

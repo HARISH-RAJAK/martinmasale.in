@@ -7,6 +7,16 @@ require_once dirname(__DIR__) . '/helpers/auth.php';
 $method = $_SERVER['REQUEST_METHOD'];
 $db = Database::getConnection();
 
+// Self-heal: ensure mobile_image_url column exists on existing Hostinger installations
+try {
+    $colCheck = $db->query("SHOW COLUMNS FROM `banners` LIKE 'mobile_image_url'")->fetch();
+    if (!$colCheck) {
+        $db->exec("ALTER TABLE `banners` ADD COLUMN `mobile_image_url` VARCHAR(255) DEFAULT NULL AFTER `image_url`");
+    }
+} catch (Exception $e) {
+    // Ignore if table check fails
+}
+
 // GET: All or filtered by banner_type
 if ($method === 'GET') {
     $type = $_GET['type'] ?? null;

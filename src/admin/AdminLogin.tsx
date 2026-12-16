@@ -23,14 +23,14 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
         setAdminUser(res.data.admin);
         onLoginSuccess(res.data.admin);
       } else {
-        // Fallback for demo if MySQL is not yet executed by user
+        // Fallback for local demo when MySQL API is not active
         if (username === 'admin' && (password === 'password123' || password === 'admin123')) {
           const mockAdmin = { id: 1, username: 'admin', email: 'admin@martinmasale.com' };
           setAdminToken('mock_session_token_' + Date.now());
           setAdminUser(mockAdmin);
           onLoginSuccess(mockAdmin);
         } else {
-          setError(res.message || 'यूज़रनेम या पासवर्ड गलत है।');
+          setError(res.message || 'Invalid username or password.');
         }
       }
     } catch {
@@ -40,7 +40,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
         setAdminUser(mockAdmin);
         onLoginSuccess(mockAdmin);
       } else {
-        setError('सर्वर से कनेक्ट नहीं हो सका। कृपया अपनी MySQL सेटिंग्स जांचें।');
+        setError('Unable to reach backend server. Please check your PHP / MySQL settings.');
       }
     } finally {
       setLoading(false);
@@ -50,15 +50,15 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
   return (
     <div className="admin-login-screen">
       <div className="admin-login-box">
-        <img src="/logo.png" alt="Martin Masale" className="login-brand-logo" />
-        <h2 className="login-title">Martin Masale</h2>
-        <p className="login-subtitle">प्रशासन पैनल (Admin Portal)</p>
+        <img src="/logo.png" alt="Martin Masala™" className="login-brand-logo" />
+        <h2 className="login-title">Martin Masala™</h2>
+        <p className="login-subtitle">Admin Control Portal</p>
 
         {error && <div className="login-alert">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group" style={{ textAlign: 'left', marginBottom: '14px' }}>
-            <label className="form-label">यूज़रनेम या ईमेल (Username / Email):</label>
+            <label className="form-label">Username or Email:</label>
             <input
               type="text"
               className="form-input"
@@ -70,7 +70,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
           </div>
 
           <div className="form-group" style={{ textAlign: 'left', marginBottom: '20px' }}>
-            <label className="form-label">पासवर्ड (Password):</label>
+            <label className="form-label">Password:</label>
             <input
               type="password"
               className="form-input"
@@ -82,12 +82,12 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
           </div>
 
           <button type="submit" className="btn-login-submit" disabled={loading}>
-            {loading ? 'लॉगिन हो रहा है...' : 'लॉगिन करें (Sign In)'}
+            {loading ? 'Signing in...' : 'Sign In to Admin'}
           </button>
         </form>
 
         <p style={{ marginTop: '20px', fontSize: '0.75rem', color: '#94A3B8' }}>
-          डिफ़ॉल्ट लॉगिन: <strong>admin</strong> / <strong>password123</strong>
+          Default credentials: <strong>admin</strong> / <strong>password123</strong>
         </p>
       </div>
     </div>

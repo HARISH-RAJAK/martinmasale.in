@@ -17,9 +17,9 @@ export const AdminCategories: React.FC = () => {
   const [nameHindi, setNameHindi] = useState('');
   const [nameEnglish, setNameEnglish] = useState('');
   const [slug, setSlug] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
   const [description, setDescription] = useState('');
-  const [sortOrder, setSortOrder] = useState(0);
+  const [imageUrl, setImageUrl] = useState('');
+  const [sortOrder, setSortOrder] = useState(1);
   const [isActive, setIsActive] = useState(1);
   const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -27,14 +27,33 @@ export const AdminCategories: React.FC = () => {
   const fetchCategories = async () => {
     setLoading(true);
     const res = await apiGetCategories(true, true);
-    if (res.success && res.data) {
+    if (res.success && res.data && res.data.length > 0) {
       setCategories(res.data);
     } else {
-      // Local fallback initial categories
+      // Static default fallback matching Martin Masala packets
       setCategories([
-        { id: 1, name_hindi: 'पिसे मसाले', name_english: 'Ground Spices', slug: 'ground-spices', image_url: '/categories/lalmirch.png', sort_order: 1, is_active: 1, product_count: 3, subcategory_count: 2 },
-        { id: 2, name_hindi: 'मिश्रित व शाही मसाले', name_english: 'Blended Spices', slug: 'blended-spices', image_url: '/categories/garam.png', sort_order: 2, is_active: 1, product_count: 3, subcategory_count: 2 },
-        { id: 3, name_hindi: 'खड़े व साबुत मसाले', name_english: 'Whole Spices', slug: 'whole-spices', image_url: '/categories/dhaniya.png', sort_order: 3, is_active: 1, product_count: 0, subcategory_count: 0 }
+        {
+          id: 1,
+          name_english: 'Organic Spices',
+          name_hindi: 'ऑर्गेनिक मसाले',
+          slug: 'ground',
+          description: '100% pure stone-ground spices crafted from whole sun-dried chillies, turmeric, and coriander.',
+          image_url: '/packets/red-chilli-powder.png',
+          sort_order: 1,
+          is_active: 1,
+          product_count: 3,
+        },
+        {
+          id: 2,
+          name_english: 'Specialty Powders',
+          name_hindi: 'स्पेशल पाउडर',
+          slug: 'blend',
+          description: 'Dehydrated aromatic ginger & garlic powders for authentic, convenient daily cooking.',
+          image_url: '/packets/ginger-powder.png',
+          sort_order: 2,
+          is_active: 1,
+          product_count: 2,
+        },
       ]);
     }
     setLoading(false);
@@ -49,8 +68,8 @@ export const AdminCategories: React.FC = () => {
     setNameHindi('');
     setNameEnglish('');
     setSlug('');
-    setImageUrl('/categories/lalmirch.png');
     setDescription('');
+    setImageUrl('/packets/red-chilli-powder.png');
     setSortOrder(categories.length + 1);
     setIsActive(1);
     setFeedback(null);
@@ -59,15 +78,27 @@ export const AdminCategories: React.FC = () => {
 
   const openEditModal = (cat: any) => {
     setEditingCat(cat);
-    setNameHindi(cat.name_hindi);
-    setNameEnglish(cat.name_english);
-    setSlug(cat.slug);
-    setImageUrl(cat.image_url || '');
+    setNameHindi(cat.name_hindi || '');
+    setNameEnglish(cat.name_english || '');
+    setSlug(cat.slug || '');
     setDescription(cat.description || '');
+    setImageUrl(cat.image_url || '');
     setSortOrder(cat.sort_order || 0);
-    setIsActive(cat.is_active);
+    setIsActive(cat.is_active ?? 1);
     setFeedback(null);
     setModalOpen(true);
+  };
+
+  const handleEnglishChange = (val: string) => {
+    setNameEnglish(val);
+    if (!editingCat) {
+      setSlug(
+        val
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '')
+      );
+    }
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,7 +109,7 @@ export const AdminCategories: React.FC = () => {
     if (res.success && res.data?.url) {
       setImageUrl(res.data.url);
     } else {
-      alert(res.message || 'इमेज अपलोड विफल रहा।');
+      alert(res.message || 'Category image upload failed.');
     }
     setUploading(false);
   };
@@ -87,150 +118,162 @@ export const AdminCategories: React.FC = () => {
     e.preventDefault();
     setFeedback(null);
 
+    const finalEnglish = nameEnglish.trim() || nameHindi.trim();
+    const finalHindi = nameHindi.trim() || finalEnglish;
+
     const payload = {
-      name_hindi: nameHindi,
-      name_english: nameEnglish,
-      slug,
-      image_url: imageUrl,
-      description,
-      sort_order: sortOrder,
-      is_active: isActive,
+      name_hindi: finalHindi,
+      name_english: finalEnglish,
+      slug:
+        slug.trim() ||
+        finalEnglish
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, ''),
+      description: description.trim(),
+      image_url: imageUrl.trim() || '/packets/red-chilli-powder.png',
+      sort_order: Number(sortOrder),
+      is_active: Number(isActive),
     };
 
-    if (editingCat) {
-      const res = await apiUpdateCategory({ ...payload, id: editingCat.id });
-      if (res.success) {
-        setModalOpen(false);
-        fetchCategories();
-      } else {
-        setFeedback(res.message);
-      }
+    let res;
+    if (editingCat && editingCat.id) {
+      res = await apiUpdateCategory({ ...payload, id: editingCat.id });
     } else {
-      const res = await apiCreateCategory(payload);
-      if (res.success) {
-        setModalOpen(false);
-        fetchCategories();
-      } else {
-        setFeedback(res.message);
-      }
+      res = await apiCreateCategory(payload);
+    }
+
+    if (res.success) {
+      setModalOpen(false);
+      fetchCategories();
+    } else {
+      setFeedback(
+        res.message || 'Could not save category. Please verify live PHP/MySQL connection.'
+      );
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!window.confirm('क्या आप वाकई इस कैटेगरी को हटाना चाहते हैं? इसके अंतर्गत सब-कैटेगरी भी प्रभावित हो सकती हैं।')) {
+  const handleDelete = async (id: number, name: string) => {
+    if (
+      !window.confirm(
+        `Are you sure you want to delete "${name}"? Subcategories or products linked to it may also be affected.`
+      )
+    )
       return;
-    }
     const res = await apiDeleteCategory(id);
     if (res.success) {
       fetchCategories();
     } else {
-      alert(res.message);
+      alert(res.message || 'Could not delete category.');
     }
   };
 
   return (
-    <div>
+    <div className="admin-categories-view">
       <div className="admin-section-header">
         <div>
-          <h2 style={{ margin: '0 0 4px', fontSize: '1.25rem', color: '#0F172A' }}>
-            कैटेगरी प्रबंधन (Categories)
+          <h2 style={{ fontSize: '1.15rem', margin: 0, color: '#0F172A' }}>
+            Category Management
           </h2>
-          <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748B' }}>
-            मार्टिन मसालों की मुख्य श्रेणियां जोड़ें, संपादित करें या हटाएं
+          <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: '#64748B' }}>
+            Create and organize main spice collections, descriptions, and category thumbnails.
           </p>
         </div>
-        <button type="button" className="btn-admin-primary" onClick={openAddModal}>
-          <i className="fa-solid fa-plus"></i> नई कैटेगरी जोड़ें
+
+        <button className="btn-admin-primary" onClick={openAddModal}>
+          <i className="fa-solid fa-plus"></i>
+          Add New Category
         </button>
       </div>
 
       <div className="admin-table-card">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th style={{ width: '70px' }}>इमेज</th>
-              <th>हिंदी नाम</th>
-              <th>अंग्रेज़ी नाम</th>
-              <th>स्लग (Slug)</th>
-              <th>सब-कैटेगरी</th>
-              <th>उत्पाद</th>
-              <th>क्रम</th>
-              <th>स्थिति</th>
-              <th style={{ textAlign: 'right' }}>कार्रवाई</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
+        {loading ? (
+          <div style={{ padding: '40px', textAlign: 'center', color: '#64748B' }}>
+            <i className="fa-solid fa-spinner fa-spin fa-2x"></i>
+          </div>
+        ) : (
+          <table className="admin-table">
+            <thead>
               <tr>
-                <td colSpan={9} style={{ textAlign: 'center', padding: '30px' }}>
-                  लोड हो रहा है...
-                </td>
+                <th>Image</th>
+                <th>Category Name</th>
+                <th>Slug</th>
+                <th>Sort Order</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
-            ) : categories.length === 0 ? (
-              <tr>
-                <td colSpan={9} style={{ textAlign: 'center', padding: '30px' }}>
-                  कोई कैटेगरी नहीं मिली। नई कैटेगरी जोड़ें।
-                </td>
-              </tr>
-            ) : (
-              categories.map((cat) => (
-                <tr key={cat.id}>
+            </thead>
+            <tbody>
+              {categories.map((c) => (
+                <tr key={c.id}>
                   <td>
                     <img
-                      src={cat.image_url || '/categories/lalmirch.png'}
-                      alt={cat.name_hindi}
+                      src={c.image_url || '/packets/red-chilli-powder.png'}
+                      alt={c.name_english || c.name_hindi}
                       className="thumb-preview-img"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = '/packets/red-chilli-powder.png';
+                      }}
                     />
                   </td>
                   <td>
-                    <strong>{cat.name_hindi}</strong>
+                    <div style={{ fontWeight: 700, color: '#0F172A' }}>
+                      {c.name_english || c.name_hindi}
+                    </div>
+                    {c.name_hindi && c.name_english && (
+                      <div style={{ fontSize: '0.78rem', color: '#64748B' }}>{c.name_hindi}</div>
+                    )}
                   </td>
-                  <td>{cat.name_english}</td>
                   <td>
-                    <code>{cat.slug}</code>
+                    <code
+                      style={{
+                        background: '#F1F5F9',
+                        padding: '2px 6px',
+                        borderRadius: '4px',
+                        fontSize: '0.78rem',
+                      }}
+                    >
+                      {c.slug}
+                    </code>
                   </td>
-                  <td>{cat.subcategory_count || 0}</td>
-                  <td>{cat.product_count || 0}</td>
-                  <td>{cat.sort_order}</td>
+                  <td>{c.sort_order}</td>
                   <td>
-                    <span className={`status-badge ${cat.is_active ? 'active' : 'inactive'}`}>
-                      {cat.is_active ? 'सक्रिय' : 'निष्क्रिय'}
+                    <span className={`status-badge ${c.is_active === 0 ? 'inactive' : 'active'}`}>
+                      {c.is_active === 0 ? 'Hidden' : 'Live'}
                     </span>
                   </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
+                  <td>
+                    <div className="table-actions">
                       <button
-                        type="button"
                         className="btn-action-edit"
-                        onClick={() => openEditModal(cat)}
-                        title="एडिट करें"
+                        title="Edit Category"
+                        onClick={() => openEditModal(c)}
                       >
                         <i className="fa-solid fa-pen"></i>
                       </button>
                       <button
-                        type="button"
                         className="btn-action-delete"
-                        onClick={() => handleDelete(cat.id)}
-                        title="डिलीट करें"
+                        title="Delete Category"
+                        onClick={() => handleDelete(c.id, c.name_english || c.name_hindi)}
                       >
                         <i className="fa-solid fa-trash"></i>
                       </button>
                     </div>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
 
-      {/* Add / Edit Category Modal */}
+      {/* Add/Edit Modal */}
       {modalOpen && (
-        <div className="admin-modal-overlay">
-          <div className="admin-modal-card">
+        <div className="admin-modal-overlay" onClick={() => setModalOpen(false)}>
+          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="admin-modal-header">
               <h3 className="admin-modal-title">
-                {editingCat ? 'कैटेगरी संपादित करें' : 'नई कैटेगरी जोड़ें'}
+                {editingCat ? 'Edit Category' : 'Create New Category'}
               </h3>
               <button
                 type="button"
@@ -243,56 +286,49 @@ export const AdminCategories: React.FC = () => {
 
             <form onSubmit={handleSubmit}>
               <div className="admin-modal-body">
-                {feedback && <div className="login-alert">{feedback}</div>}
+                {feedback && (
+                  <div className="login-alert" style={{ marginBottom: '16px', textAlign: 'left' }}>
+                    {feedback}
+                  </div>
+                )}
 
                 <div className="form-grid">
                   <div className="form-group">
-                    <label className="form-label">हिंदी नाम (Hindi Name): *</label>
+                    <label className="form-label">English Name *</label>
                     <input
                       type="text"
                       className="form-input"
+                      placeholder="e.g. Organic Spices"
+                      value={nameEnglish}
+                      onChange={(e) => handleEnglishChange(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Hindi Name (Optional)</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="e.g. ऑर्गेनिक मसाले"
                       value={nameHindi}
                       onChange={(e) => setNameHindi(e.target.value)}
-                      placeholder="उदा. पिसे मसाले"
-                      required
                     />
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">अंग्रेज़ी नाम (English Name): *</label>
+                    <label className="form-label">Slug (URL Identifier)</label>
                     <input
                       type="text"
                       className="form-input"
-                      value={nameEnglish}
-                      onChange={(e) => {
-                        setNameEnglish(e.target.value);
-                        if (!editingCat) {
-                          setSlug(
-                            e.target.value
-                              .toLowerCase()
-                              .replace(/[^a-z0-9]+/g, '-')
-                              .replace(/(^-|-$)/g, '')
-                          );
-                        }
-                      }}
-                      placeholder="e.g. Ground Spices"
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label className="form-label">स्लग (Slug / URL Identifier):</label>
-                    <input
-                      type="text"
-                      className="form-input"
+                      placeholder="e.g. organic-spices"
                       value={slug}
                       onChange={(e) => setSlug(e.target.value)}
-                      placeholder="ground-spices"
                     />
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">क्रम (Sort Order):</label>
+                    <label className="form-label">Sort Order</label>
                     <input
                       type="number"
                       className="form-input"
@@ -302,61 +338,73 @@ export const AdminCategories: React.FC = () => {
                   </div>
 
                   <div className="form-group full">
-                    <label className="form-label">कैटेगरी इमेज (Image URL / Upload):</label>
-                    <div style={{ display: 'flex', gap: '10px' }}>
+                    <label className="form-label">Category Thumbnail Image</label>
+                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                      {imageUrl && (
+                        <img
+                          src={imageUrl}
+                          alt="Category preview"
+                          style={{
+                            width: '48px',
+                            height: '48px',
+                            objectFit: 'contain',
+                            border: '1px solid #CBD5E1',
+                            borderRadius: '6px',
+                            background: '#F8FAFC',
+                          }}
+                        />
+                      )}
                       <input
                         type="text"
                         className="form-input"
+                        style={{ flex: 1 }}
+                        placeholder="/packets/red-chilli-powder.png or uploaded image URL"
                         value={imageUrl}
                         onChange={(e) => setImageUrl(e.target.value)}
-                        placeholder="/categories/lalmirch.png"
-                        style={{ flex: 1 }}
                       />
                       <label
-                        className="btn-secondary"
-                        style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
+                        style={{
+                          background: '#F1F5F9',
+                          padding: '9px 12px',
+                          borderRadius: '6px',
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          border: '1px solid #CBD5E1',
+                        }}
                       >
-                        {uploading ? 'अपलोड...' : '📁 अपलोड'}
+                        {uploading ? 'Uploading...' : 'Upload Photo'}
                         <input
                           type="file"
                           accept="image/*"
-                          style={{ display: 'none' }}
                           onChange={handleFileUpload}
+                          style={{ display: 'none' }}
                           disabled={uploading}
                         />
                       </label>
                     </div>
-                    {imageUrl && (
-                      <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <img
-                          src={imageUrl}
-                          alt="Preview"
-                          style={{ width: '40px', height: '40px', objectFit: 'contain', background: '#F1F5F9', borderRadius: '4px' }}
-                        />
-                        <span style={{ fontSize: '0.78rem', color: '#64748B' }}>इमेज प्रीव्यू</span>
-                      </div>
-                    )}
                   </div>
 
                   <div className="form-group full">
-                    <label className="form-label">विवरण (Description):</label>
+                    <label className="form-label">Description</label>
                     <textarea
                       className="form-textarea"
+                      placeholder="Short summary for this category..."
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      placeholder="कैटेगरी के बारे में संक्षिप्त जानकारी..."
-                    ></textarea>
+                    />
                   </div>
 
-                  <div className="form-group full">
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                      <input
-                        type="checkbox"
-                        checked={isActive === 1}
-                        onChange={(e) => setIsActive(e.target.checked ? 1 : 0)}
-                      />
-                      <span className="form-label" style={{ margin: 0 }}>सक्रिय रखें (Active on Website)</span>
-                    </label>
+                  <div className="form-group">
+                    <label className="form-label">Status</label>
+                    <select
+                      className="form-input"
+                      value={isActive}
+                      onChange={(e) => setIsActive(Number(e.target.value))}
+                    >
+                      <option value={1}>Live (Visible)</option>
+                      <option value={0}>Hidden</option>
+                    </select>
                   </div>
                 </div>
               </div>
@@ -367,10 +415,10 @@ export const AdminCategories: React.FC = () => {
                   className="btn-secondary"
                   onClick={() => setModalOpen(false)}
                 >
-                  रद्द करें (Cancel)
+                  Cancel
                 </button>
                 <button type="submit" className="btn-admin-primary">
-                  {editingCat ? 'अपडेट करें' : 'सहेजें (Save Category)'}
+                  Save Category
                 </button>
               </div>
             </form>

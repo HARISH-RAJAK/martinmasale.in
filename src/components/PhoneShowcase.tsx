@@ -1,11 +1,14 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { apiGetBanners } from '../services/api';
 
 interface StripItem {
   id: number;
   productId: string;
   titleHi: string;
   titleEn: string;
+  imageUrl?: string;
+  linkUrl?: string;
 }
 
 const SPICE_ITEMS: StripItem[] = [
@@ -41,12 +44,21 @@ const StripCard: React.FC<{ item: StripItem; language: string }> = ({ item, lang
     }
   };
 
-  const imageSrc = `/studentScreens/${item.id}.${candidateExtensions[extIndex]}`;
+  const imageSrc = item.imageUrl || `/studentScreens/${item.id}.${candidateExtensions[extIndex]}`;
   const title = language === 'en' ? item.titleEn : item.titleHi;
+  const href = item.linkUrl || `#product/${item.productId}`;
+
+  const handleCustomOrLocalError = () => {
+    if (item.imageUrl) {
+      setImgError(true);
+    } else {
+      handleImgError();
+    }
+  };
 
   return (
     <a
-      href={`#product/${item.productId}`}
+      href={href}
       className="spice-strip-item"
       title={title}
       aria-label={title}
@@ -57,13 +69,13 @@ const StripCard: React.FC<{ item: StripItem; language: string }> = ({ item, lang
           alt={title}
           className="spice-strip-img"
           loading={item.id <= 6 ? 'eager' : 'lazy'}
-          onError={handleImgError}
+          onError={handleCustomOrLocalError}
         />
       ) : (
         <div className="spice-strip-fallback">
           <i className="fa-solid fa-pepper-hot"></i>
           <h4>{title}</h4>
-          <span>studentScreens/{item.id}.jpeg</span>
+          <span>{item.imageUrl ? 'Strip Banner' : `studentScreens/${item.id}.jpeg`}</span>
         </div>
       )}
     </a>
@@ -73,6 +85,27 @@ const StripCard: React.FC<{ item: StripItem; language: string }> = ({ item, lang
 export const PhoneShowcase: React.FC = () => {
   const { language, t } = useLanguage();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [stripItems, setStripItems] = useState<StripItem[]>(SPICE_ITEMS);
+
+  useEffect(() => {
+    let mounted = true;
+    apiGetBanners('strip').then((res) => {
+      if (mounted && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        const dynamicItems: StripItem[] = res.data.map((b: any, idx: number) => ({
+          id: Number(b.id) || idx + 1,
+          productId: 'red-chilli-powder',
+          titleHi: b.title || `Martin Masala ${idx + 1}`,
+          titleEn: b.title || `Martin Masala ${idx + 1}`,
+          imageUrl: b.image_url,
+          linkUrl: b.link_url && b.link_url !== '#' ? b.link_url : '#product-catalog',
+        }));
+        setStripItems(dynamicItems);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const scrollLeft = () => {
     if (scrollContainerRef.current) {
@@ -138,7 +171,7 @@ export const PhoneShowcase: React.FC = () => {
       {/* Horizontal Strip Track */}
       <div className="spice-strip-viewport" ref={scrollContainerRef}>
         <div className="spice-strip-track">
-          {SPICE_ITEMS.map((item) => (
+          {stripItems.map((item) => (
             <StripCard key={item.id} item={item} language={language} />
           ))}
         </div>
