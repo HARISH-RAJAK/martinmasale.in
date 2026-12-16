@@ -3,6 +3,7 @@
 require_once dirname(__DIR__) . '/config/cors.php';
 require_once dirname(__DIR__) . '/config/db.php';
 require_once dirname(__DIR__) . '/helpers/auth.php';
+require_once dirname(__DIR__) . '/helpers/media.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $db = Database::getConnection();
@@ -171,7 +172,7 @@ if ($method === 'POST') {
                         ':weight' => trim($v['weight']),
                         ':price' => (float)$v['price'],
                         ':mrp' => (float)($v['mrp'] ?? $v['price']),
-                        ':in_stock' => isset($v['in_stock']) ? (int)$v['in_stock'] : 1,
+                        ':in_stock' => isset($v['in_stock']) ? (int)$v['in_stock'] : (isset($v['inStock']) ? (int)$v['inStock'] : 1),
                         ':sort' => $sort++
                     ]);
                 }
@@ -288,7 +289,7 @@ if ($method === 'PUT') {
                         ':weight' => trim($v['weight']),
                         ':price' => (float)$v['price'],
                         ':mrp' => (float)($v['mrp'] ?? $v['price']),
-                        ':in_stock' => isset($v['in_stock']) ? (int)$v['in_stock'] : 1,
+                        ':in_stock' => isset($v['in_stock']) ? (int)$v['in_stock'] : (isset($v['inStock']) ? (int)$v['inStock'] : 1),
                         ':sort' => $sort++
                     ]);
                 }
@@ -297,6 +298,10 @@ if ($method === 'PUT') {
 
         // Re-sync images if provided
         if (isset($data['images']) && is_array($data['images'])) {
+            $oldImgStmt = $db->prepare("SELECT image_url FROM product_images WHERE product_id = :pid");
+            $oldImgStmt->execute([':pid' => $id]);
+            $oldImages = $oldImgStmt->fetchAll(PDO::FETCH_COLUMN);
+
             $db->prepare("DELETE FROM product_images WHERE product_id = :pid")->execute([':pid' => $id]);
             $iStmt = $db->prepare("INSERT INTO product_images (product_id, image_url, is_primary, sort_order) 
                                    VALUES (:pid, :url, :is_primary, :sort)");
@@ -312,10 +317,14 @@ if ($method === 'PUT') {
                     ]);
                 }
             }
+
+            foreach ($oldImages as $oldUrl) {
+                deleteUnusedUploadedFile($db, $oldUrl);
+            }
         }
 
         $db->commit();
-        jsonResponse(true, 'उत्पाद सफलतापूर्वक अपडेट किया गया!');
+        jsonResponse(true, 'Product updated successfully!');
     } catch (Exception $e) {
         $db->rollBack();
         jsonResponse(false, 'अपडेट करने में त्रुटि: ' . $e->getMessage(), null, 500);
@@ -331,10 +340,18 @@ if ($method === 'DELETE') {
         jsonResponse(false, 'अमान्य आईडी।', null, 400);
     }
 
+    $imgStmt = $db->prepare("SELECT image_url FROM product_images WHERE product_id = :id");
+    $imgStmt->execute([':id' => $id]);
+    $oldImages = $imgStmt->fetchAll(PDO::FETCH_COLUMN);
+
     $stmt = $db->prepare("DELETE FROM products WHERE id = :id");
     $stmt->execute([':id' => $id]);
 
-    jsonResponse(true, 'उत्पाद सफलतापूर्वक हटा दिया गया!');
+    foreach ($oldImages as $oldUrl) {
+        deleteUnusedUploadedFile($db, $oldUrl);
+    }
+
+    jsonResponse(true, 'Product deleted successfully!');
 }
 
 jsonResponse(false, 'Method not allowed', null, 405);

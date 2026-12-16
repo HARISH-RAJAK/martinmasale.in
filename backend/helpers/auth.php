@@ -43,14 +43,27 @@ class AuthHelper {
     }
 
     public static function requireAdmin(): array {
-        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION']
+            ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+            ?? '';
+
         if (empty($authHeader) && function_exists('apache_request_headers')) {
             $headers = apache_request_headers();
-            $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+            if (is_array($headers)) {
+                $lower = array_change_key_case($headers, CASE_LOWER);
+                $authHeader = $lower['authorization'] ?? '';
+                if (empty($authHeader) && !empty($lower['x-admin-token'])) {
+                    $authHeader = 'Bearer ' . trim($lower['x-admin-token']);
+                }
+            }
+        }
+
+        if (empty($authHeader) && !empty($_SERVER['HTTP_X_ADMIN_TOKEN'])) {
+            $authHeader = 'Bearer ' . trim($_SERVER['HTTP_X_ADMIN_TOKEN']);
         }
 
         if (preg_match('/Bearer\s+(.+)/i', $authHeader, $matches)) {
-            $token = $matches[1];
+            $token = trim($matches[1]);
             $admin = self::verifyToken($token);
             if ($admin && isset($admin['id'])) {
                 return $admin;

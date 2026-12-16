@@ -6,6 +6,10 @@
   RewriteEngine On
   RewriteBase /
 
+  # 0. Forward Authorization header to PHP (Hostinger Apache/LiteSpeed compatibility)
+  RewriteCond %{HTTP:Authorization} ^(.*)
+  RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+
   # 1. Force HTTPS (Hostinger SSL)
   RewriteCond %{HTTPS} off
   RewriteCond %{HTTP:X-Forwarded-Proto} !https

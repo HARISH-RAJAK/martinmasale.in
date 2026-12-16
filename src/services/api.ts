@@ -46,6 +46,7 @@ async function request<T>(
 
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
+    headers['X-Admin-Token'] = token;
   }
 
   const url = `${API_BASE_URL}${endpoint}`;
@@ -61,7 +62,7 @@ async function request<T>(
   } catch (err: any) {
     return {
       success: false,
-      message: err.message || 'नेटवर्क त्रुटि: बैकएंड सर्वर कनेक्ट नहीं हो सका।',
+      message: err.message || 'Network error: could not connect to backend server.',
     };
   }
 }
@@ -226,6 +227,7 @@ export const apiUploadImage = async (file: File) => {
   const headers: Record<string, string> = {};
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
+    headers['X-Admin-Token'] = token;
   }
 
   try {
@@ -238,7 +240,7 @@ export const apiUploadImage = async (file: File) => {
   } catch (err: any) {
     return {
       success: false,
-      message: err.message || 'इमेज अपलोड विफल रहा।',
+      message: err.message || 'Image upload failed.',
     };
   }
 };

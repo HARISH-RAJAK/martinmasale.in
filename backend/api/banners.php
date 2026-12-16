@@ -3,6 +3,7 @@
 require_once dirname(__DIR__) . '/config/cors.php';
 require_once dirname(__DIR__) . '/config/db.php';
 require_once dirname(__DIR__) . '/helpers/auth.php';
+require_once dirname(__DIR__) . '/helpers/media.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $db = Database::getConnection();
@@ -92,6 +93,10 @@ if ($method === 'PUT') {
     $sortOrder = (int)($data['sort_order'] ?? 0);
     $isActive = isset($data['is_active']) ? (int)$data['is_active'] : 1;
 
+    $prevStmt = $db->prepare("SELECT image_url, mobile_image_url FROM banners WHERE id = :id");
+    $prevStmt->execute([':id' => $id]);
+    $prev = $prevStmt->fetch();
+
     $stmt = $db->prepare("UPDATE banners SET 
                           title = :title, 
                           image_url = :img, 
@@ -112,7 +117,16 @@ if ($method === 'PUT') {
         ':id' => $id
     ]);
 
-    jsonResponse(true, 'बैनर सफलतापूर्वक अपडेट किया गया!');
+    if ($prev) {
+        if (!empty($prev['image_url']) && $prev['image_url'] !== $imageUrl) {
+            deleteUnusedUploadedFile($db, $prev['image_url']);
+        }
+        if (!empty($prev['mobile_image_url']) && $prev['mobile_image_url'] !== $mobileImageUrl) {
+            deleteUnusedUploadedFile($db, $prev['mobile_image_url']);
+        }
+    }
+
+    jsonResponse(true, 'Banner updated successfully!');
 }
 
 // DELETE: Remove banner (Admin only)
@@ -124,10 +138,19 @@ if ($method === 'DELETE') {
         jsonResponse(false, 'अमान्य आईडी।', null, 400);
     }
 
+    $prevStmt = $db->prepare("SELECT image_url, mobile_image_url FROM banners WHERE id = :id");
+    $prevStmt->execute([':id' => $id]);
+    $prev = $prevStmt->fetch();
+
     $stmt = $db->prepare("DELETE FROM banners WHERE id = :id");
     $stmt->execute([':id' => $id]);
 
-    jsonResponse(true, 'बैनर हटा दिया गया!');
+    if ($prev) {
+        deleteUnusedUploadedFile($db, $prev['image_url'] ?? null);
+        deleteUnusedUploadedFile($db, $prev['mobile_image_url'] ?? null);
+    }
+
+    jsonResponse(true, 'Banner deleted successfully!');
 }
 
 jsonResponse(false, 'Method not allowed', null, 405);

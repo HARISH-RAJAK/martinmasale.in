@@ -9,6 +9,7 @@ import {
   getAdminToken,
   getAdminUser,
   removeAdminToken,
+  apiVerifyToken,
   apiGetCategories,
   apiGetSubcategories,
   apiGetProducts,
@@ -30,8 +31,24 @@ export const AdminDashboard: React.FC<{ onExitAdmin?: () => void }> = ({ onExitA
   useEffect(() => {
     const token = getAdminToken();
     const user = getAdminUser();
-    if (token && user) {
-      setAdmin(user);
+    if (!token || !user) return;
+
+    const isLocalHost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (token.startsWith('mock_session_token_') && !isLocalHost) {
+      removeAdminToken();
+      return;
+    }
+
+    setAdmin(user);
+
+    if (!token.startsWith('mock_session_token_')) {
+      apiVerifyToken().then((res) => {
+        if (!res.success && res.message && res.message.toLowerCase().includes('unauthorized')) {
+          removeAdminToken();
+          setAdmin(null);
+        }
+      });
     }
   }, []);
 

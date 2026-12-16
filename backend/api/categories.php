@@ -3,6 +3,7 @@
 require_once dirname(__DIR__) . '/config/cors.php';
 require_once dirname(__DIR__) . '/config/db.php';
 require_once dirname(__DIR__) . '/helpers/auth.php';
+require_once dirname(__DIR__) . '/helpers/media.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $db = Database::getConnection();
@@ -129,10 +130,18 @@ if ($method === 'DELETE') {
         jsonResponse(false, 'अमान्य आईडी।', null, 400);
     }
 
+    $prevStmt = $db->prepare("SELECT image_url FROM categories WHERE id = :id");
+    $prevStmt->execute([':id' => $id]);
+    $prev = $prevStmt->fetch();
+
     $stmt = $db->prepare("DELETE FROM categories WHERE id = :id");
     $stmt->execute([':id' => $id]);
 
-    jsonResponse(true, 'कैटेगरी सफलतापूर्वक हटा दी गई!');
+    if ($prev) {
+        deleteUnusedUploadedFile($db, $prev['image_url'] ?? null);
+    }
+
+    jsonResponse(true, 'Category deleted successfully!');
 }
 
 jsonResponse(false, 'Method not allowed', null, 405);

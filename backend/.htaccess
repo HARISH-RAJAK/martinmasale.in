@@ -5,6 +5,13 @@
 # Disable directory browsing
 Options -Indexes
 
+# Forward Authorization header to PHP on Hostinger Apache/LiteSpeed
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP:Authorization} ^(.*)
+    RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+</IfModule>
+
 # Protect sensitive files (.env, .sql, .git, etc.)
 <FilesMatch "^\.env|\.sql|\.git">
     Order allow,deny

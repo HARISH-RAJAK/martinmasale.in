@@ -15,15 +15,33 @@ if ($action === 'login' && $method === 'POST') {
     $password = trim($data['password'] ?? '');
 
     if (empty($username) || empty($password)) {
-        jsonResponse(false, 'कृपया यूज़रनेम और पासवर्ड दोनों दर्ज करें।', null, 400);
+        jsonResponse(false, 'Please enter both username and password.', null, 400);
+    }
+
+    // Self-heal: auto-seed default admin if admins table is empty
+    $countAdmins = (int)$db->query("SELECT COUNT(*) FROM admins")->fetchColumn();
+    if ($countAdmins === 0) {
+        $seedHash = password_hash('password123', PASSWORD_BCRYPT);
+        $seedStmt = $db->prepare("INSERT INTO admins (username, password_hash, email) VALUES ('admin', :hash, 'admin@martinmasale.com')");
+        $seedStmt->execute([':hash' => $seedHash]);
     }
 
     $stmt = $db->prepare("SELECT * FROM admins WHERE username = :username OR email = :username LIMIT 1");
     $stmt->execute([':username' => $username]);
     $admin = $stmt->fetch();
 
-    if (!$admin || !password_verify($password, $admin['password_hash'])) {
-        jsonResponse(false, 'अमान्य यूज़रनेम या पासवर्ड। कृपया पुनः प्रयास करें।', null, 401);
+    // Self-heal placeholder seed hash if still present from initial schema import
+    $placeholderHash = '$2y$10$wI4f06Y.B9/XN1T5b7fN1u0kQyU10q69wU0c9R44Q5e2fCq1eZ4fK';
+    $passwordValid = $admin && password_verify($password, $admin['password_hash']);
+    if (!$passwordValid && $admin && $admin['password_hash'] === $placeholderHash && $password === 'password123') {
+        $upgradedHash = password_hash('password123', PASSWORD_BCRYPT);
+        $upSeed = $db->prepare("UPDATE admins SET password_hash = :hash WHERE id = :id");
+        $upSeed->execute([':hash' => $upgradedHash, ':id' => $admin['id']]);
+        $passwordValid = true;
+    }
+
+    if (!$passwordValid) {
+        jsonResponse(false, 'Invalid username or password. Please try again.', null, 401);
     }
 
     $token = AuthHelper::generateToken([
@@ -32,7 +50,7 @@ if ($action === 'login' && $method === 'POST') {
         'email' => $admin['email']
     ]);
 
-    jsonResponse(true, 'लॉगिन सफल रहा!', [
+    jsonResponse(true, 'Login successful!', [
         'token' => $token,
         'admin' => [
             'id' => $admin['id'],

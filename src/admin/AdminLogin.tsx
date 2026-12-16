@@ -23,9 +23,21 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
         setAdminUser(res.data.admin);
         onLoginSuccess(res.data.admin);
       } else {
-        // Fallback for local demo when MySQL API is not active
-        if (username === 'admin' && (password === 'password123' || password === 'admin123')) {
-          const mockAdmin = { id: 1, username: 'admin', email: 'admin@martinmasale.com' };
+        const isLocalHost =
+          window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const isNetworkFailure =
+          !res.message ||
+          res.message.toLowerCase().includes('network error') ||
+          res.message.toLowerCase().includes('failed to fetch');
+
+        // Only allow offline preview login on localhost when PHP backend isn't running
+        if (
+          isLocalHost &&
+          isNetworkFailure &&
+          username === 'admin' &&
+          (password === 'password123' || password === 'admin123')
+        ) {
+          const mockAdmin = { id: 1, username: 'admin', email: 'admin@martinmasale.com', isOfflineDemo: true };
           setAdminToken('mock_session_token_' + Date.now());
           setAdminUser(mockAdmin);
           onLoginSuccess(mockAdmin);
@@ -34,8 +46,14 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
         }
       }
     } catch {
-      if (username === 'admin' && (password === 'password123' || password === 'admin123')) {
-        const mockAdmin = { id: 1, username: 'admin', email: 'admin@martinmasale.com' };
+      const isLocalHost =
+        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (
+        isLocalHost &&
+        username === 'admin' &&
+        (password === 'password123' || password === 'admin123')
+      ) {
+        const mockAdmin = { id: 1, username: 'admin', email: 'admin@martinmasale.com', isOfflineDemo: true };
         setAdminToken('mock_session_token_' + Date.now());
         setAdminUser(mockAdmin);
         onLoginSuccess(mockAdmin);
