@@ -17,15 +17,24 @@ function deleteUnusedUploadedFile(PDO $db, ?string $url): void {
     $likePattern = '%' . $filename;
 
     $checks = [
-        "SELECT COUNT(*) FROM banners WHERE image_url LIKE :p OR mobile_image_url LIKE :p",
-        "SELECT COUNT(*) FROM categories WHERE image_url LIKE :p",
-        "SELECT COUNT(*) FROM product_images WHERE image_url LIKE :p",
+        [
+            'sql' => "SELECT COUNT(*) FROM banners WHERE image_url LIKE :p1 OR mobile_image_url LIKE :p2",
+            'params' => [':p1' => $likePattern, ':p2' => $likePattern],
+        ],
+        [
+            'sql' => "SELECT COUNT(*) FROM categories WHERE image_url LIKE :p",
+            'params' => [':p' => $likePattern],
+        ],
+        [
+            'sql' => "SELECT COUNT(*) FROM product_images WHERE image_url LIKE :p",
+            'params' => [':p' => $likePattern],
+        ],
     ];
 
-    foreach ($checks as $sql) {
+    foreach ($checks as $check) {
         try {
-            $stmt = $db->prepare($sql);
-            $stmt->execute([':p' => $likePattern]);
+            $stmt = $db->prepare($check['sql']);
+            $stmt->execute($check['params']);
             if ((int)$stmt->fetchColumn() > 0) {
                 return;
             }

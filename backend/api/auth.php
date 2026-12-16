@@ -28,8 +28,8 @@ if ($action === 'login' && $method === 'POST') {
         $seedStmt->execute([':hash' => $seedHash]);
     }
 
-    $stmt = $db->prepare("SELECT * FROM admins WHERE username = :username OR email = :username LIMIT 1");
-    $stmt->execute([':username' => $username]);
+    $stmt = $db->prepare("SELECT * FROM admins WHERE username = :username OR email = :email LIMIT 1");
+    $stmt->execute([':username' => $username, ':email' => $username]);
     $admin = $stmt->fetch();
 
     // Self-heal placeholder seed hash if still present from initial schema import
