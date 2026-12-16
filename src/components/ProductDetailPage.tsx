@@ -87,17 +87,19 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           {/* Left Column: Product Visuals */}
           <div className="pdp-gallery-col">
             <div className="pdp-image-stage">
-              {product.tag && (
-                <span className="pdp-stage-badge">{product.tag}</span>
+              {(isEn ? product.tagEn : product.tag) && (
+                <span className="pdp-stage-badge">{isEn ? product.tagEn : product.tag}</span>
               )}
               {discountPercent > 0 && (
-                <span className="pdp-discount-badge">{discountPercent}% छूट</span>
+                <span className="pdp-discount-badge">
+                  {discountPercent}% {isEn ? 'OFF' : 'छूट'}
+                </span>
               )}
 
               <div className="pdp-main-image-wrap">
                 <img
                   src={product.image}
-                  alt={product.nameHindi}
+                  alt={isEn ? product.nameEnglish : product.nameHindi}
                   className="pdp-main-image"
                 />
               </div>
@@ -130,7 +132,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           <div className="pdp-info-col">
             {/* Category & Rating */}
             <div className="pdp-meta-row">
-              <span className="pdp-category-pill">{product.categoryLabelHindi}</span>
+              <span className="pdp-category-pill">
+                {isEn
+                  ? (product.category === 'blend' ? 'Specialty Powders' : 'Organic Spices')
+                  : product.categoryLabelHindi}
+              </span>
               <div className="pdp-rating-badge">
                 <span className="star-icon">★</span>
                 <span className="rating-value">{product.rating}</span>
@@ -140,13 +146,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
             {/* Main Titles */}
             <h1 className="pdp-title-hindi">{isEn ? product.nameEnglish : product.nameHindi}</h1>
-            <h2 className="pdp-title-english">{isEn ? '100% Pure & Authentic Spices' : '100% शुद्ध और असली पारंपरिक स्वाद'}</h2>
+            <h2 className="pdp-title-english">{isEn ? 'Good Spices. Honest Taste. • 100% Organic' : 'गुड स्पाइसेस. ऑनेस्ट टेस्ट. • 100% ऑर्गेनिक'}</h2>
 
             {/* Short Highlight */}
             <p className="pdp-short-desc">
-              {isEn
-                ? 'Crafted from the finest handpicked spices, stone-ground at low temperatures to lock in natural essential oils, rich flavor, and authentic aroma.'
-                : product.shortDesc}
+              {isEn ? (product.shortDescEn || product.shortDesc) : product.shortDesc}
             </p>
 
             {/* Price Box */}
@@ -210,7 +214,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 </button>
               </div>
               <span className="total-weight-calc">
-                कुल वजन: {parseInt(variant.weight) * quantity}{variant.weight.replace(/[0-9]/g, '')}
+                {isEn ? 'Total Weight:' : 'कुल वजन:'} {parseInt(variant.weight) * quantity}{variant.weight.replace(/[0-9]/g, '')}
               </span>
             </div>
 
@@ -221,8 +225,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 className={`btn-pdp-cart ${addedNotice ? 'added' : ''}`}
                 onClick={handleAddToCart}
               >
-                <i className="fa-solid fa-cart-plus"></i>
-                {addedNotice ? 'कार्ट में जोड़ा गया ✓' : 'कार्ट में जोड़ें'}
+                <i className="fa-solid fa-check-circle"></i>
+                {addedNotice ? t('btnAddedNotice') : t('btnAddToCart')}
               </button>
 
               <a
@@ -230,9 +234,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-pdp-whatsapp"
-                title="व्हाट्सएप पर सीधे ऑर्डर करें"
+                title={t('btnOrderWhatsApp')}
               >
-                <i className="fa-brands fa-whatsapp"></i> व्हाट्सएप ऑर्डर करें
+                <i className="fa-brands fa-whatsapp"></i> {t('btnOrderWhatsApp')}
               </a>
             </div>
 
@@ -241,19 +245,19 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <div className="assurance-item">
                 <i className="fa-solid fa-shield-halved"></i>
                 <div>
-                  <strong>FSSAI लाइसेंस:</strong> {product.fssaiNumber}
+                  <strong>{isEn ? 'FSSAI License:' : 'FSSAI लाइसेंस:'}</strong> {product.fssaiNumber}
                 </div>
               </div>
               <div className="assurance-item">
                 <i className="fa-solid fa-clock-rotate-left"></i>
                 <div>
-                  <strong>शेल्फ लाइफ:</strong> {product.shelfLife}
+                  <strong>{isEn ? 'Best Before:' : 'शेल्फ लाइफ:'}</strong> {isEn ? (product.shelfLifeEn || product.shelfLife) : product.shelfLife}
                 </div>
               </div>
               <div className="assurance-item">
                 <i className="fa-solid fa-box-open"></i>
                 <div>
-                  <strong>सुरक्षित पैकिंग:</strong> 3-लेयर एयरटाइट जिपर पाउच
+                  <strong>{isEn ? 'Packaging:' : 'सुरक्षित पैकिंग:'}</strong> {isEn ? 'Airtight Resealable Zip Pack' : 'एयरटाइट ज़िप-पैक (Zip Pack)'}
                 </div>
               </div>
             </div>
@@ -299,19 +303,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             {activeTab === 'desc' && (
               <div className="tab-pane">
                 <h3 className="tab-pane-title">
-                  {isEn ? 'Heritage of Purity & Taste' : 'परंपरा और शुद्धता की कहानी'}
+                  {isEn ? 'Good Spices. Honest Taste.' : 'शुद्धता और स्वाद की पहचान'}
                 </h3>
                 <p className="tab-text-large">
-                  {isEn
-                    ? 'Martin Masale brings you 100% natural spices sourced directly from prestigious spice farms across India. Stone ground in hygienic conditions to retain authentic flavor and natural oils.'
-                    : product.fullDesc}
+                  {isEn ? (product.fullDescEn || product.fullDesc) : product.fullDesc}
                 </p>
                 <div className="tab-quote-box">
                   <span className="quote-mark">“</span>
                   <p>
                     {isEn
-                      ? 'Since 1990, Martin Masale has been committed to health, purity, and authentic Indian taste for every family.'
-                      : '1990 से मार्टिन मसाले आपके परिवार के स्वास्थ्य और रसोई के स्वाद के प्रति समर्पित हैं।'}
+                      ? 'Martin Masala™ — 100% Pure, Organic & 100% Vegetarian spices packed with honest taste and natural goodness.'
+                      : 'मार्टिन मसाला™ — बिना किसी कृत्रिम रंग या प्रिजर्वेटिव के 100% शुद्ध और प्राकृतिक भारतीय स्वाद।'}
                   </p>
                 </div>
               </div>
@@ -320,24 +322,15 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             {activeTab === 'features' && (
               <div className="tab-pane">
                 <h3 className="tab-pane-title">
-                  {isEn ? 'Why Choose Martin Masale?' : 'मार्टिन मसाला ही क्यों चुनें?'}
+                  {isEn ? 'Why Choose Martin Masala™?' : 'मार्टिन मसाला™ ही क्यों चुनें?'}
                 </h3>
                 <ul className="features-bullet-list">
-                  {isEn ? (
-                    <>
-                      <li><span className="check-icon">✓</span><span>100% Pure, Natural & Unadulterated</span></li>
-                      <li><span className="check-icon">✓</span><span>No Artificial Colors, Starch or Preservatives</span></li>
-                      <li><span className="check-icon">✓</span><span>Cold Pressed Grinding retains Natural Essential Oils</span></li>
-                      <li><span className="check-icon">✓</span><span>FSSAI Certified & Rigorously Lab Tested</span></li>
-                    </>
-                  ) : (
-                    product.features.map((feat, i) => (
-                      <li key={i}>
-                        <span className="check-icon">✓</span>
-                        <span>{feat}</span>
-                      </li>
-                    ))
-                  )}
+                  {(isEn && product.featuresEn && product.featuresEn.length > 0 ? product.featuresEn : product.features).map((feat, i) => (
+                    <li key={i}>
+                      <span className="check-icon">✓</span>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
             )}
@@ -348,14 +341,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   {isEn ? '100% Pure & Natural Ingredients' : '100% शुद्ध और प्राकृतिक सामग्री'}
                 </h3>
                 <p className="tab-text-large">
-                  {isEn ? '100% Pure Whole Spices, Sun-Dried & Stone-Ground' : product.ingredients}
+                  {isEn ? (product.ingredientsEn || product.ingredients) : product.ingredients}
                 </p>
                 <div className="tab-ingredient-notice">
                   <i className="fa-solid fa-leaf"></i>
                   <span>
                     {isEn
-                      ? '100% Pure Vegetarian. No added artificial colors, synthetic flavors or chemical preservatives.'
-                      : 'शुद्ध शाकाहारी (100% Pure Vegetarian). कोई कृत्रिम रंग, स्टार्च या प्रिजर्वेटिव नहीं मिलाया गया है।'}
+                      ? '100% Pure Vegetarian. No added artificial colour, starch or chemical preservatives.'
+                      : 'शुद्ध शाकाहारी (100% Pure Veg). कोई कृत्रिम रंग, स्टार्च या प्रिजर्वेटिव नहीं मिलाया गया है।'}
                   </span>
                 </div>
               </div>
@@ -364,19 +357,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             {activeTab === 'howToUse' && (
               <div className="tab-pane">
                 <h3 className="tab-pane-title">
-                  {isEn ? 'Kitchen & Recipe Usage Tips' : 'रसोई में उपयोग और स्वाद बढ़ाने के सुझाव'}
+                  {isEn ? 'Kitchen & Storage Instructions' : 'रसोई में उपयोग व भंडारण निर्देश'}
                 </h3>
                 <p className="tab-text-large">
-                  {isEn
-                    ? 'Add ½ to 1 teaspoon during tempering or simmering curry to release deep color and aromatic notes.'
-                    : product.howToUse}
+                  {isEn ? (product.howToUseEn || product.howToUse) : product.howToUse}
                 </p>
                 <div className="recipe-tip-box">
-                  <strong><i className="fa-solid fa-lightbulb"></i> {isEn ? 'Kitchen Tip:' : 'रसोई सुझाव:'}</strong>
+                  <strong><i className="fa-solid fa-lightbulb"></i> {isEn ? 'Storage Instructions:' : 'भंडारण सुझाव:'}</strong>
                   <p>
                     {isEn
-                      ? 'Store in a dry, cool and airtight container after opening to retain long-lasting aroma and fresh flavor.'
-                      : 'मसाले की ताजगी और महक बरकरार रखने के लिए इसे खोलने के बाद किसी सूखे एयरटाइट कंटेनर में रखें।'}
+                      ? 'Store in a cool & dry place. Keep away from direct sunlight. Always use a dry spoon and seal Zip Pack tightly after every use.'
+                      : 'ठंडी और सूखी जगह पर रखें, सीधी धूप से बचाएं। हमेशा सूखे चम्मच का उपयोग करें और हर उपयोग के बाद जिप पैक कसकर बंद करें।'}
                   </p>
                 </div>
               </div>

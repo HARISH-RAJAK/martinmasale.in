@@ -44,14 +44,6 @@ const BADGES: TrustBadge[] = [
     iconType: 'flask',
   },
   {
-    id: 5,
-    line1Hi: '₹499 से ऊपर की',
-    line2Hi: 'खरीद पर फ्री डिलीवरी',
-    line1En: 'Orders > ₹499',
-    line2En: 'Free Delivery',
-    iconType: 'truck',
-  },
-  {
     id: 6,
     line1Hi: 'सीधे भारतीय',
     line2Hi: 'खेतों से',

@@ -20,7 +20,7 @@ function hydrateProduct(PDO $db, array $prod): array {
     $prod['images'] = $iStmt->fetchAll();
 
     // Primary image fallback
-    $prod['image'] = !empty($prod['images']) ? $prod['images'][0]['image_url'] : '/categories/lalmirch.png';
+    $prod['image'] = !empty($prod['images']) ? $prod['images'][0]['image_url'] : '/packets/red-chilli-powder.png';
 
     // Parse features json
     if (!empty($prod['features']) && is_string($prod['features'])) {

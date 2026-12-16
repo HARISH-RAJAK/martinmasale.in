@@ -1,34 +1,34 @@
 /* ==========================================================================
-   THEME VARIABLES - Martin Masale Heritage Spice
+   THEME VARIABLES - Martin Masala™ (Organic Leaf Green & Turmeric Gold)
    ========================================================================== */
 :root {
   /* Backgrounds */
-  --hero-base: #EFE0C9;
-  --parchment-light: #FAF3E6;
-  --parchment-warm: #E4CEAE;
-  --sandstone-tint: #C9AB84;
-  --wood-surface: #3A2012;
-  --wood-dark: #221108;
-  --hero-gradient: linear-gradient(135deg, #FAF3E6 0%, #EFE0C9 45%, #DEC39E 100%);
-  --wood-overlay: linear-gradient(180deg, rgba(58, 32, 18, 0) 0%, rgba(34, 17, 8, 0.92) 100%);
+  --hero-base: #F3EFE6;
+  --parchment-light: #FAF8F4;
+  --parchment-warm: #EAF3EC;
+  --sandstone-tint: #C7D4C5;
+  --wood-surface: #0D3822;
+  --wood-dark: #072214;
+  --hero-gradient: linear-gradient(135deg, #FAF8F4 0%, #F1F5EE 50%, #E7F0E6 100%);
+  --wood-overlay: linear-gradient(180deg, rgba(13, 56, 34, 0) 0%, rgba(7, 34, 20, 0.92) 100%);
 
-  /* Colors */
-  --primary: #680E0E;
-  --primary-hover: #4D0808;
-  --primary-light: #8F1818;
-  --primary-fg: #FAF3E6;
+  /* Colors (Matched directly to Martin Masala™ Logo) */
+  --primary: #007B43;
+  --primary-hover: #005E33;
+  --primary-light: #16995C;
+  --primary-fg: #FAF8F4;
 
-  --text-heading: #630D0D;
-  --text-body: #2B1B12;
-  --text-muted: #5C4332;
+  --text-heading: #141414;
+  --text-body: #1E241E;
+  --text-muted: #535E54;
   --text-inverse: #FFFFFF;
 
-  --border-divider: #9E7E56;
-  --border-card: #D6BEA0;
+  --border-divider: #B8C9B7;
+  --border-card: #DCE4D9;
 
-  --mirch-red: #A31616;
-  --coriander-green: #21521E;
-  --turmeric-gold: #DDA018;
+  --mirch-red: #B30000;
+  --coriander-green: #007B43;
+  --turmeric-gold: #FFC400;
 
   /* Typography */
   --font-heading: 'Playfair Display', Georgia, serif;
@@ -40,9 +40,9 @@
   --radius-card: 0.75rem;
 
   /* Shadows & Transitions */
-  --shadow-sm: 0 2px 8px rgba(58, 32, 18, 0.08);
-  --shadow-md: 0 6px 18px rgba(58, 32, 18, 0.12);
-  --shadow-lg: 0 12px 28px rgba(58, 32, 18, 0.18);
+  --shadow-sm: 0 2px 8px rgba(13, 56, 34, 0.07);
+  --shadow-md: 0 6px 18px rgba(13, 56, 34, 0.11);
+  --shadow-lg: 0 12px 28px rgba(13, 56, 34, 0.16);
   --transition-fast: 0.25s ease;
   --transition-normal: 0.45s cubic-bezier(0.25, 1, 0.5, 1);
 }

@@ -20,15 +20,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
       <aside className={`mobile-drawer ${isOpen ? 'active' : ''}`}>
         <div className="drawer-header">
           <a href="#" onClick={onClose} className="drawer-brand-logo">
-            <img src="/logo.png" alt="Martin Masale" className="drawer-logo-img" />
-            <div className="brand-text">
-              <span className="brand-title" style={{ color: 'var(--parchment-light)', fontSize: '1.25rem' }}>
-                {t('brandTitle')}
-              </span>
-              <span className="brand-subtitle" style={{ color: 'var(--turmeric-gold)' }}>
-                {t('brandSubtitle')}
-              </span>
-            </div>
+            <img src="/logo-white.png" alt="Martin Masala™" className="drawer-logo-img" />
           </a>
           <button className="drawer-close-btn" onClick={onClose} aria-label="Close Drawer">
             <i className="fa-solid fa-xmark"></i>
@@ -41,18 +33,18 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
             <i className="fa-solid fa-globe lang-globe-icon"></i>
             <button
               type="button"
-              className={`lang-option-btn ${language === 'hi' ? 'active' : ''}`}
-              onClick={() => setLanguage('hi')}
-            >
-              हिंदी
-            </button>
-            <span className="lang-sep">|</span>
-            <button
-              type="button"
               className={`lang-option-btn ${language === 'en' ? 'active' : ''}`}
               onClick={() => setLanguage('en')}
             >
               English
+            </button>
+            <span className="lang-sep">|</span>
+            <button
+              type="button"
+              className={`lang-option-btn ${language === 'hi' ? 'active' : ''}`}
+              onClick={() => setLanguage('hi')}
+            >
+              हिंदी
             </button>
           </div>
         </div>
@@ -64,18 +56,28 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
             </a>
           </li>
           <li>
-            <a href="#pure-spices" className="drawer-link" onClick={onClose}>
-              <span>🌾 {t('navGroundSpices')}</span> <i className="fa-solid fa-angle-right"></i>
+            <a href="#product/red-chilli-powder" className="drawer-link" onClick={onClose}>
+              <span>🌶️ {t('mirchPowder')}</span> <i className="fa-solid fa-angle-right"></i>
             </a>
           </li>
           <li>
-            <a href="#blended-spices" className="drawer-link" onClick={onClose}>
-              <span>🔥 {t('navBlendedSpices')}</span> <i className="fa-solid fa-angle-right"></i>
+            <a href="#product/turmeric-powder" className="drawer-link" onClick={onClose}>
+              <span>✨ {t('haldiPowder')}</span> <i className="fa-solid fa-angle-right"></i>
             </a>
           </li>
           <li>
-            <a href="#whole-spices" className="drawer-link" onClick={onClose}>
-              <span>🌱 {t('navWholeSpices')}</span> <i className="fa-solid fa-angle-right"></i>
+            <a href="#product/coriander-powder" className="drawer-link" onClick={onClose}>
+              <span>🌿 {t('dhaniyaPowder')}</span> <i className="fa-solid fa-angle-right"></i>
+            </a>
+          </li>
+          <li>
+            <a href="#product/ginger-powder" className="drawer-link" onClick={onClose}>
+              <span>🫚 {t('gingerPowder')}</span> <i className="fa-solid fa-angle-right"></i>
+            </a>
+          </li>
+          <li>
+            <a href="#product/amchur-powder" className="drawer-link" onClick={onClose}>
+              <span>🥭 {t('amchurPowder')}</span> <i className="fa-solid fa-angle-right"></i>
             </a>
           </li>
           <li>
@@ -87,7 +89,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
 
         <div className="drawer-footer">
           <p style={{ fontWeight: 700, color: 'var(--text-heading)', marginBottom: '4px' }}>
-            Martin Masale {t('footerCustomerCare')}
+            Martin Masala™ {t('footerCustomerCare')}
           </p>
           <p style={{ color: 'var(--text-muted)', marginBottom: '10px' }}>
             Toll Free: 1800-MARTIN (1800-627-846)

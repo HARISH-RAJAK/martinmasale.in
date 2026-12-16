@@ -40,14 +40,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const isEn = language === 'en';
   const displayName = isEn ? product.nameEnglish : product.nameHindi;
-  const displaySubtitle = isEn ? '100% Pure & Authentic Spices' : '100% शुद्ध एवं असली स्वाद';
+  const displaySubtitle = isEn ? '100% Pure Organic • 100% Veg' : '100% ऑर्गेनिक • शुद्ध शाकाहारी';
   const displayCategory = isEn
-    ? (product.category === 'blend' ? 'Blended Spices' : 'Ground Spices')
+    ? (product.category === 'blend' ? 'Specialty Powders' : 'Organic Spices')
     : product.categoryLabelHindi;
 
-  const displayTag = product.tag
-    ? (isEn && product.tag === 'बेस्टसेलर' ? 'Bestseller' : isEn && product.tag === 'लोकप्रिय' ? 'Popular' : isEn && product.tag === 'पारंपरिक' ? 'Traditional' : product.tag)
-    : (isEn ? 'Pure' : '100% शुद्ध');
+  const displayTag = isEn
+    ? (product.tagEn || '100% Pure')
+    : (product.tag || '100% शुद्ध');
 
   return (
     <div className="product-card" onClick={handleCardClick} role="button" tabIndex={0}>

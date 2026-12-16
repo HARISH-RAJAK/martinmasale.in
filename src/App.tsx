@@ -45,7 +45,7 @@ function App() {
             category: p.category_id === 2 ? 'blend' : 'ground',
             categoryLabelHindi: p.category_name_hindi || 'पिसे मसाले',
             tag: p.tag,
-            image: p.image || (p.images && p.images[0]?.image_url) || '/categories/lalmirch.png',
+            image: p.image || (p.images && p.images[0]?.image_url) || '/packets/red-chilli-powder.png',
             rating: Number(p.rating) || 5.0,
             reviewCount: Number(p.review_count) || 0,
             shortDesc: p.short_desc || '',

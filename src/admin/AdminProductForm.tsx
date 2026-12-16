@@ -58,7 +58,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
   ]);
 
   // Images list
-  const [images, setImages] = useState<string[]>(['/categories/lalmirch.png']);
+  const [images, setImages] = useState<string[]>(['/packets/red-chilli-powder.png']);
   const [newImageUrl, setNewImageUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);

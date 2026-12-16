@@ -3,27 +3,28 @@ import { useLanguage } from '../context/LanguageContext';
 
 interface StripItem {
   id: number;
+  productId: string;
   titleHi: string;
   titleEn: string;
 }
 
 const SPICE_ITEMS: StripItem[] = [
-  { id: 1, titleHi: 'कश्मीरी लाल मिर्च पाउडर', titleEn: 'Kashmiri Lal Mirch Powder' },
-  { id: 2, titleHi: 'सुगंधित धनिया पाउडर', titleEn: 'Aromatic Coriander Powder' },
-  { id: 3, titleHi: 'शाही गरम मसाला', titleEn: 'Royal Garam Masala' },
-  { id: 4, titleHi: 'शुद्ध सेलम हल्दी पाउडर', titleEn: 'Pure Salem Turmeric Powder' },
-  { id: 5, titleHi: 'किचन किंग मसाला', titleEn: 'Kitchen King Masala' },
-  { id: 6, titleHi: 'स्वादिष्ट सब्जी मसाला', titleEn: 'Special Sabji Masala' },
-  { id: 7, titleHi: 'स्पेशल मीट मसाला', titleEn: 'Special Meat Masala' },
-  { id: 8, titleHi: 'भुना जीra पाउडर', titleEn: 'Roasted Cumin Powder' },
-  { id: 9, titleHi: 'कश्मीरी लाल मिर्च (स्पेशल)', titleEn: 'Kashmiri Chilli (Special)' },
-  { id: 10, titleHi: 'सुगंधित धनिया (प्रीमियम)', titleEn: 'Premium Coriander' },
-  { id: 11, titleHi: 'शाही गरम मसाला (दावत)', titleEn: 'Royal Garam Masala (Feast)' },
-  { id: 12, titleHi: 'शुद्ध सेलम हल्दी (आरोग्य)', titleEn: 'Pure Salem Turmeric (Wellness)' },
-  { id: 13, titleHi: 'किचन किंग (होटल स्वाद)', titleEn: 'Kitchen King (Chefs Choice)' },
-  { id: 14, titleHi: 'सब्जी मसाला (जादुई तड़का)', titleEn: 'Sabji Masala (Magic Tadka)' },
-  { id: 15, titleHi: 'मीट मसाला (ढाबा स्टाइल)', titleEn: 'Meat Masala (Dhaba Style)' },
-  { id: 16, titleHi: 'जीरा पाउडर (रायता व छाछ)', titleEn: 'Jeera Powder (Raita & Buttermilk)' },
+  { id: 1, productId: 'red-chilli-powder', titleHi: 'ऑर्गेनिक लाल मिर्च पाउडर', titleEn: 'Organic Red Chilli Powder' },
+  { id: 2, productId: 'turmeric-powder', titleHi: 'ऑर्गेनिक हल्दी पाउडर', titleEn: 'Organic Turmeric Powder' },
+  { id: 3, productId: 'coriander-powder', titleHi: 'ऑर्गेनिक धनिया पाउडर', titleEn: 'Organic Coriander (Dhania) Powder' },
+  { id: 4, productId: 'ginger-powder', titleHi: 'ऑर्गेनिक अदरक (सोंठ) पाउडर', titleEn: 'Organic Ginger (Sonth) Powder' },
+  { id: 5, productId: 'amchur-powder', titleHi: 'ऑर्गेनिक आमचूर (मैंगो) पाउडर', titleEn: 'Organic Mango (Amchur) Powder' },
+  { id: 6, productId: 'red-chilli-powder', titleHi: 'लाल मिर्च (100% शुद्ध)', titleEn: 'Red Chilli Powder (Zip Pack)' },
+  { id: 7, productId: 'turmeric-powder', titleHi: 'हल्दी पाउडर (इम्युनिटी बूस्टर)', titleEn: 'Turmeric Powder (Immunity Rich)' },
+  { id: 8, productId: 'coriander-powder', titleHi: 'धनिया पाउडर (ताज़ा सुगंध)', titleEn: 'Coriander Powder (Rich Aroma)' },
+  { id: 9, productId: 'ginger-powder', titleHi: 'सोंठ पाउडर (चाय व काढ़ा)', titleEn: 'Ginger Powder (Tea & Wellness)' },
+  { id: 10, productId: 'amchur-powder', titleHi: 'आमचूर पाउडर (चाट व करी)', titleEn: 'Mango Amchur (Tangy Zest)' },
+  { id: 11, productId: 'red-chilli-powder', titleHi: 'गुंटूर लाल मिर्च पाउडर', titleEn: 'Boldly Spicy Red Chilli' },
+  { id: 12, productId: 'turmeric-powder', titleHi: 'शुद्ध सेलम हल्दी पाउडर', titleEn: 'Unpolished Pure Turmeric' },
+  { id: 13, productId: 'coriander-powder', titleHi: 'साबुत धनिया पाउडर', titleEn: 'Stone-Ground Coriander' },
+  { id: 14, productId: 'ginger-powder', titleHi: 'अदरक सोंठ (100% ऑर्गेनिक)', titleEn: 'Sun-Dried Ginger Sonth' },
+  { id: 15, productId: 'amchur-powder', titleHi: 'कच्चे आम का आमचूर', titleEn: 'Natural Raw Mango Amchur' },
+  { id: 16, productId: 'turmeric-powder', titleHi: 'मार्टिन मसाला™ संग्रह', titleEn: 'Martin Masala™ Collection' },
 ];
 
 const StripCard: React.FC<{ item: StripItem; language: string }> = ({ item, language }) => {
@@ -44,7 +45,12 @@ const StripCard: React.FC<{ item: StripItem; language: string }> = ({ item, lang
   const title = language === 'en' ? item.titleEn : item.titleHi;
 
   return (
-    <div className="spice-strip-item" title={title}>
+    <a
+      href={`#product/${item.productId}`}
+      className="spice-strip-item"
+      title={title}
+      aria-label={title}
+    >
       {!imgError ? (
         <img
           src={imageSrc}
@@ -60,7 +66,7 @@ const StripCard: React.FC<{ item: StripItem; language: string }> = ({ item, lang
           <span>studentScreens/{item.id}.jpeg</span>
         </div>
       )}
-    </div>
+    </a>
   );
 };
 
@@ -81,7 +87,7 @@ export const PhoneShowcase: React.FC = () => {
   };
 
   return (
-    <section className="spice-strip-section" aria-label="Martin Masale Strip Gallery">
+    <section className="spice-strip-section" aria-label="Martin Masala Strip Gallery">
       <div className="spice-strip-header-container">
         {/* Section Header */}
         <div className="showcase-header-wrap">

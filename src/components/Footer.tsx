@@ -35,15 +35,11 @@ export const Footer: React.FC = () => {
       {/* Main Footer Columns */}
       <div className="footer-main-section">
         <div className="footer-container footer-grid">
-          {/* Column 1: Brand & Logo */}
+          {/* Column 1: Brand & Official White Logo */}
           <div className="footer-col footer-col-brand">
-            <div className="footer-logo-wrap" title="Martin Masale">
+            <div className="footer-logo-wrap" title="Martin Masala™">
               <a href="#" className="footer-brand-logo-link">
-                <img src="/logo.png" alt="Martin Masale Logo" className="footer-logo-img" />
-                <div className="footer-brand-text">
-                  <span className="footer-brand-title">{t('brandTitle')}</span>
-                  <span className="footer-brand-subtitle">{t('brandSubtitle')}</span>
-                </div>
+                <img src="/logo-white.png" alt="Martin Masala™ Logo" className="footer-logo-img" />
               </a>
             </div>
 
@@ -106,12 +102,11 @@ export const Footer: React.FC = () => {
               <span className="title-underline"></span>
             </h4>
             <ul className="footer-links-list">
-              <li><a href="#product/lal-mirch-powder">{isEn ? 'Kashmiri Lal Mirch Powder' : 'कश्मीरी लाल मिर्च पाउडर'}</a></li>
-              <li><a href="#product/dhaniya-powder">{isEn ? 'Aromatic Coriander Powder' : 'सुगंधित धनिया पाउडर'}</a></li>
-              <li><a href="#product/haldi-powder">{isEn ? 'Pure Salem Turmeric Powder' : 'शुद्ध सेलम हल्दी पाउडर'}</a></li>
-              <li><a href="#product/garam-masala">{isEn ? 'Royal Garam Masala' : 'शाही गरम मसाला'}</a></li>
-              <li><a href="#product/kitchen-king-masala">{isEn ? 'Kitchen King Masala' : 'किचन किंग मसाला'}</a></li>
-              <li><a href="#product/meat-masala">{isEn ? 'Special Meat Masala' : 'स्पेशल मीट मसाला'}</a></li>
+              <li><a href="#product/red-chilli-powder">{isEn ? 'Organic Red Chilli Powder' : 'ऑर्गेनिक लाल मिर्च पाउडर'}</a></li>
+              <li><a href="#product/turmeric-powder">{isEn ? 'Organic Turmeric Powder' : 'ऑर्गेनिक हल्दी पाउडर'}</a></li>
+              <li><a href="#product/coriander-powder">{isEn ? 'Organic Coriander (Dhania) Powder' : 'ऑर्गेनिक धनिया पाउडर'}</a></li>
+              <li><a href="#product/ginger-powder">{isEn ? 'Organic Ginger (Sonth) Powder' : 'ऑर्गेनिक अदरक (सोंठ) पाउडर'}</a></li>
+              <li><a href="#product/amchur-powder">{isEn ? 'Organic Mango (Amchur) Powder' : 'ऑर्गेनिक आमचूर (मैंगो) पाउडर'}</a></li>
             </ul>
           </div>
 
@@ -122,8 +117,8 @@ export const Footer: React.FC = () => {
               <span className="title-underline"></span>
             </h4>
             <ul className="footer-links-list">
-              <li><a href="#about">{isEn ? 'Our Heritage (About Us)' : 'हमारी विरासत (About Us)'}</a></li>
-              <li><a href="#recipes">{isEn ? 'Delicious Recipes' : 'स्वादिष्ट रेसिपी (Recipes)'}</a></li>
+              <li><a href="#about">{isEn ? 'Our Story (About Us)' : 'हमारी कहानी (About Us)'}</a></li>
+              <li><a href="#recipes">{isEn ? 'Healthy Recipes' : 'स्वादिष्ट रेसिपी (Recipes)'}</a></li>
               <li><a href="#bulk">{isEn ? 'B2B & Wholesale Orders' : 'थोक व्यापार (B2B Orders)'}</a></li>
               <li><a href="#shipping">{isEn ? 'Shipping & Delivery Policy' : 'शिपिंग व डिलीवरी नीति'}</a></li>
               <li><a href="#returns">{isEn ? 'Returns & Refunds' : 'रिटर्न एवं रिफंड'}</a></li>
@@ -186,7 +181,7 @@ export const Footer: React.FC = () => {
       <div className="footer-bottom-bar">
         <div className="footer-container footer-bottom-content">
           <p className="footer-copyright">
-            © {new Date().getFullYear()} Martin Masale. {isEn ? 'All Rights Reserved.' : 'सर्वाधिकार सुरक्षित।'}
+            © {new Date().getFullYear()} Martin Masala™. {isEn ? 'All Rights Reserved.' : 'सर्वाधिकार सुरक्षित।'}
           </p>
 
           <div className="made-by-box">
